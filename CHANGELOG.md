@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.2.1](https://github.com/Flotsam3/stockfolio/compare/v1.2.0...v1.2.1) (2026-11-30)
+
+### Bug Fixes
+
+* **watchlist:** use the new Finviz URL for five-year EPS growth ([4afeed6](https://github.com/Flotsam3/stockfolio/commit/4afeed67c174df6525714266482ebebeded080cd))
+
 ## [1.2.0](https://github.com/Flotsam3/stockfolio/compare/v1.1.4...v1.2.0) (2026-11-25)
 
 ### Features
