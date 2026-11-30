@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.3.0](https://github.com/Flotsam3/stockfolio/compare/v1.2.2...v1.3.0) (2026-11-30)
+
+### Features
+
+* **help:** add a watchlist setup guide with progress checks and a dashboard link ([337e251](https://github.com/Flotsam3/stockfolio/commit/337e25119df9463ddd2481bb97fafcada27d2ecc))
+
 ## [1.2.2](https://github.com/Flotsam3/stockfolio/compare/v1.2.1...v1.2.2) (2026-11-30)
 
 ### Bug Fixes
