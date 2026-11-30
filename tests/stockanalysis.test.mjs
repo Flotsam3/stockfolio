@@ -113,8 +113,10 @@ function stockProvider(stock, override) {
         const response = override?.(url);
         if (response) return response;
         if (url.hostname === "finviz.com") {
+            assert.equal(url.pathname, "/stock");
             assert.equal(url.searchParams.get("t"), stock.ticker);
-            return new Response("<table><tr><td>Index</td><td>S&P</td><td>EPS next 5Y</td><td>15%</td></tr></table>");
+            assert.equal(url.searchParams.get("p"), "d");
+            return new Response("<table><tr><td><div>EPS next 5Y</div></td><td><div>15%</div></td></tr></table>");
         }
         if (url.hostname === "www.ecb.europa.eu") {
             return new Response(`<Envelope xmlns="http://www.ecb.int/vocabulary/2002-08-01/eurofxref"><Cube>
@@ -202,6 +204,7 @@ for (const listing of listings) {
         if (listing.currency === "USD") {
             assert.equal(stock.quote.fx, null);
             assert.deepEqual(stock.growthForecast, { percent: 15, source: "finviz" });
+            assert.deepEqual(stock.issues, []);
         } else {
             assert.equal(stock.quote.fx.date, "2026-11-20");
         }

@@ -65,7 +65,7 @@ async function readStockPage<T>(stock: Listing, subpath: string, label: string, 
 }
 
 async function readFinvizGrowth(symbol: string) {
-   const url = new URL("https://finviz.com/quote.ashx");
+   const url = new URL("https://finviz.com/stock");
    url.search = new URLSearchParams({ t: symbol, p: "d" }).toString();
    const html = await readHtml(url, "Finviz growth forecast", undefined, {
       "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36",
