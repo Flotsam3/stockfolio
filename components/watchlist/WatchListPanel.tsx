@@ -1,14 +1,14 @@
 "use client";
 
-import React, { useState, Dispatch, SetStateAction } from "react";
+import React, { useId, useLayoutEffect, useRef, useState, Dispatch, SetStateAction } from "react";
 import type { AddStockType, StockData, WatchlistEdit } from "@/types/types";
 import { deleteOneWatchList, getStockPortfolio, updateWatchList } from "@/services/dashboard";
 import Link from "next/link";
 import { refreshStock } from "@/services/stockanalysis";
 import { calcSafetyMargin, getStockEpsUsd, getStockGrowthForecast, getStockPriceUsd, readSavedPeRatios } from "@/utils/stockCalculations";
 import { describeStockAmount, formatUsd } from "@/utils/stockMoney";
-import { Star, Lightbulb, RefreshCw } from "lucide-react";
-import StockTooltip, { StockMarketDetails } from "@/components/stock/StockTooltip";
+import { Star, RefreshCw } from "lucide-react";
+import StockTooltip, { StockInfoDates } from "@/components/stock/StockTooltip";
 import Image from "next/image";
 import "./WatchListPanel.css";
 
@@ -25,11 +25,20 @@ export default function WatchListPanel({ watchList, stockData, setStockData }: {
       peRatio: "",
    });
    const [infoModal, setInfoModal] = useState<string | false>(false);
+   const infoDialogRef = useRef<HTMLDialogElement>(null);
+   const infoDialogId = useId();
    const [infoText, setInfoText] = useState<string>("");
    const [targetPrice, setTargetPrice] = useState<number>(0);
    const [loadingId, setLoadingId] = useState<string | null>(null);
 
    const [actionError, setActionError] = useState<{ key: string; message: string } | null>(null);
+
+   useLayoutEffect(() => {
+      const dialog = infoDialogRef.current;
+      if (!infoModal || !dialog) return;
+      dialog.showModal();
+      return () => dialog.close();
+   }, [infoModal]);
 
    function applySavedStock(stock: AddStockType, portfolioId: string | undefined) {
       setStockData(current => current._id === portfolioId
@@ -93,6 +102,7 @@ export default function WatchListPanel({ watchList, stockData, setStockData }: {
    }
 
    function handleOpenInfoModal(obj: AddStockType) {
+      setActionError(null);
       setInfoText(obj.info || "");
       setTargetPrice(obj.targetPrice || 0);
       setInfoModal(obj._id ?? obj.ticker);
@@ -152,6 +162,14 @@ export default function WatchListPanel({ watchList, stockData, setStockData }: {
                const eps = getStockEpsUsd(obj);
                const safetyValues = calcSafetyMargin(obj, stockData.anualTargetReturn);
                const fundamentalValue = safetyValues.Fv === "N/A" ? null : Number(safetyValues.Fv);
+               const infoButton = (
+                  <StockTooltip
+                     stock={obj}
+                     iconClassName={getLightbulbColor(obj.lastDataRefresh)}
+                     dialogOpen={infoModal !== false}
+                     onEdit={() => handleOpenInfoModal(obj)}
+                  />
+               );
                return (
                   <div key={key} className="flex flex-col items-center">
                      <div className={`relative grid grid-cols-1 sm:grid-cols-custom-sm lg:grid-cols-custom-lg md:grid-cols-custom-tablet lg:w-[60vw] w-[95vw] sm:justify-center gap-3 lg:gap-0 bg-white mt-3 p-4 rounded-xl ${getTargetPriceBorderColor(tradingPrice, obj.targetPrice)} [&>div>input:first-child]:text-sm [&>div>p:first-child]:text-sm [&>div>input:first-child]:font-bold [&>div>p:first-child]:font-bold`}>
@@ -165,23 +183,7 @@ export default function WatchListPanel({ watchList, stockData, setStockData }: {
                                  <input type="text" onChange={(evt) => setInput({ ...input, isin: evt.target.value })} value={input.isin} />
                                  <div className="flex items-center gap-1 relative">
                                     <Image src={`https://flagcdn.com/w40/${obj.country}.png`} width={40} height={27} alt="Country flag" />
-                                    <div
-                                       className="relative"
-                                       onMouseEnter={() => {
-                                          const tooltip = document.getElementById(`tooltip-${key}`);
-                                          if (tooltip) tooltip.style.display = "block";
-                                       }}
-                                       onMouseLeave={() => {
-                                          const tooltip = document.getElementById(`tooltip-${key}`);
-                                          if (tooltip) tooltip.style.display = "none";
-                                       }}
-                                    >
-                                       <button type="button" className="flex ml-1 hover:opacity-70" title="Edit info" onClick={() => handleOpenInfoModal(obj)}>
-                                          <Lightbulb size={18} className={getLightbulbColor(obj.lastDataRefresh)} />
-                                       </button>
-                                       {/* Tooltip on hover */}
-                                       <StockTooltip stock={obj} />
-                                    </div>
+                                    {infoButton}
                                  </div>
                               </div>
                               <div className="flex flex-col items-center sm:col-span-1 [&>input]:w-[90%] [&>input]:bg-slate-200 [&>input]:rounded-md [&>input]:p-1 [&>input]:outline-none [&>*]:text-center">
@@ -218,23 +220,7 @@ export default function WatchListPanel({ watchList, stockData, setStockData }: {
                                  <p>{obj.isin}</p>
                                  <div className="flex items-center gap-1 relative">
                                     <Image src={`https://flagcdn.com/w40/${obj.country}.png`} width={40} height={27} alt="Country flag" />
-                                    <div
-                                       className="relative"
-                                       onMouseEnter={() => {
-                                          const tooltip = document.getElementById(`tooltip-${key}`);
-                                          if (tooltip) tooltip.style.display = "block";
-                                       }}
-                                       onMouseLeave={() => {
-                                          const tooltip = document.getElementById(`tooltip-${key}`);
-                                          if (tooltip) tooltip.style.display = "none";
-                                       }}
-                                    >
-                                       <button type="button" className="flex ml-1 hover:opacity-70" title="Edit info" onClick={() => handleOpenInfoModal(obj)}>
-                                          <Lightbulb size={18} className={getLightbulbColor(obj.lastDataRefresh)} />
-                                       </button>
-                                       {/* Tooltip on hover */}
-                                       <StockTooltip stock={obj} />
-                                    </div>
+                                    {infoButton}
                                     {/* NEW: Star toggle */}
                                     <button type="button" onClick={() => handleToggleOwned(obj)} className="cursor-pointer" title={obj.owned ? "Owned" : "Not owned"}>
                                        <Star size={20} className={obj.owned ? "fill-yellow-400 text-yellow-400" : "text-gray-400"} />
@@ -298,40 +284,43 @@ export default function WatchListPanel({ watchList, stockData, setStockData }: {
                         <p role="status" className="mt-1 max-w-[95vw] text-xs text-[#FF7068]">{obj.refreshIssues.map(issue => issue.message).join(" ")}</p>
                      ) : null}
                      {infoModal === key && (
-                        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">
-                           <div className="bg-white rounded-lg p-6 w-[90vw] max-w-md shadow-lg relative">
-                              <button className="absolute top-2 right-2 text-gray-500 hover:text-gray-700" onClick={() => setInfoModal(false)}>
-                                 x
-                              </button>
-                              <h2 className="text-lg font-bold mb-2">Edit Info for {obj.ticker}</h2>
-                              {/* Show createdAt and lastDataRefresh */}
-                              {obj.createdAt && <div className="mb-1 text-xs text-gray-500">Created: {new Date(obj.createdAt).toLocaleString()}</div>}
-                              {obj.lastDataRefresh && <div className="mb-2 text-xs text-gray-500">Last Data Refresh: {new Date(obj.lastDataRefresh).toLocaleString()}</div>}
-                              <StockMarketDetails stock={obj} />
-                              {actionError?.key === key && <p role="alert" className="mb-2 text-xs text-red-700">{actionError.message}</p>}
-
-                              {/* Target Price Input - NEW */}
-                              <div className="mb-4">
-                                 <label className="block text-sm font-medium mb-1">Personal target price (USD)</label>
-                                 <input type="number" className="w-full border rounded p-2" value={targetPrice ?? 0} onChange={(e) => setTargetPrice(parseFloat(e.target.value) || 0)} placeholder="Enter target price" />
-                              </div>
-
-                              {/* Info Text Area */}
-                              <div className="mb-4">
-                                 <label className="block text-sm font-medium mb-1">Notes</label>
-                                 <textarea className="w-full border rounded p-2" rows={4} value={infoText || ""} onChange={(e) => setInfoText(e.target.value)} placeholder="Enter notes" />
-                              </div>
-
-                              <div className="flex justify-end gap-2">
-                                 <button className="px-4 py-1 bg-gray-300 rounded hover:bg-gray-400" onClick={() => setInfoModal(false)}>
-                                    Cancel
-                                 </button>
-                                 <button className="px-4 py-1 bg-green-600 text-white rounded hover:bg-green-700" onClick={() => handleSaveInfo(obj)}>
-                                    Save
-                                 </button>
-                              </div>
+                        <dialog
+                           ref={infoDialogRef}
+                           aria-labelledby={infoDialogId}
+                           className="fixed inset-0 m-auto h-fit max-h-[calc(100dvh-2rem)] w-[90vw] max-w-md overflow-y-auto overscroll-contain rounded-lg bg-white p-6 shadow-lg backdrop:bg-black/40"
+                           onCancel={event => {
+                              event.preventDefault();
+                              setInfoModal(false);
+                           }}
+                        >
+                           <button type="button" aria-label="Close edit info" className="absolute top-2 right-2 text-gray-500 hover:text-gray-700" onClick={() => setInfoModal(false)}>
+                              x
+                           </button>
+                           <h2 id={infoDialogId} className="text-lg font-bold mb-2">Edit Info for {obj.ticker}</h2>
+                           <div className="mb-4">
+                              <StockInfoDates stock={obj} />
                            </div>
-                        </div>
+                           {actionError?.key === key && <p role="alert" className="mb-2 text-xs text-red-700">{actionError.message}</p>}
+
+                           <div className="mb-4">
+                              <label htmlFor={`${infoDialogId}-target`} className="block text-sm font-medium mb-1">Personal target price (USD)</label>
+                              <input id={`${infoDialogId}-target`} type="number" className="w-full border rounded p-2" value={targetPrice ?? 0} onChange={(e) => setTargetPrice(parseFloat(e.target.value) || 0)} placeholder="Enter target price" />
+                           </div>
+
+                           <div className="mb-4">
+                              <label htmlFor={`${infoDialogId}-notes`} className="block text-sm font-medium mb-1">Notes</label>
+                              <textarea id={`${infoDialogId}-notes`} className="w-full border rounded p-2" rows={4} value={infoText || ""} onChange={(e) => setInfoText(e.target.value)} placeholder="Enter notes" />
+                           </div>
+
+                           <div className="flex justify-end gap-2">
+                              <button type="button" className="px-4 py-1 bg-gray-300 rounded hover:bg-gray-400" onClick={() => setInfoModal(false)}>
+                                 Cancel
+                              </button>
+                              <button type="button" className="px-4 py-1 bg-green-600 text-white rounded hover:bg-green-700" onClick={() => handleSaveInfo(obj)}>
+                                 Save
+                              </button>
+                           </div>
+                        </dialog>
                      )}
                   </div>
                );
