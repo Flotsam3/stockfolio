@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.2.2](https://github.com/Flotsam3/stockfolio/compare/v1.2.1...v1.2.2) (2026-11-30)
+
+### Bug Fixes
+
+* **watchlist:** prevent tooltip flicker and simplify stock info ([7a9e252](https://github.com/Flotsam3/stockfolio/commit/7a9e252fc80460b3c497af782c6b8ff7b5b2b551))
+
 ## [1.2.1](https://github.com/Flotsam3/stockfolio/compare/v1.2.0...v1.2.1) (2026-11-30)
 
 ### Bug Fixes
