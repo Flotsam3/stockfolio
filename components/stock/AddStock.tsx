@@ -1,12 +1,17 @@
 "use client"
 
-import React, { useState, Dispatch, SetStateAction } from 'react';
+import React, { useState, Dispatch, Ref, SetStateAction } from 'react';
 import { StockData } from '@/types/types';
 import { AddStockType } from '@/types/types';
 import { postNewWatchList } from '@/services/dashboard';
 import toast, {Toaster} from "react-hot-toast";
 
-export default function AddStock({setStockData, stockData}:{setStockData: Dispatch<SetStateAction<StockData>>, stockData:StockData}) {
+export default function AddStock({ setStockData, stockData, nameInputRef, onAdded }: {
+    setStockData: Dispatch<SetStateAction<StockData>>;
+    stockData: StockData;
+    nameInputRef: Ref<HTMLInputElement>;
+    onAdded: () => void;
+}) {
     const [input, setInput] = useState<AddStockType>({
         name:"",
         ticker:"",
@@ -40,17 +45,18 @@ export default function AddStock({setStockData, stockData}:{setStockData: Dispat
                 growthForecast: null,
                 peRatio:""
             })
+            onAdded();
         } catch (error) {
             toast.error(error instanceof Error ? error.message : "Could not add the stock.");
         }
     }
     
   return (
-    <div className='block md:absolute top-0 right-0 w-64 bg-[#161616] text-white rounded-lg'>
+    <div className='w-64 max-w-full bg-[#161616] text-white rounded-lg'>
         <p className='pl-5 pt-3'>Add To Watchlist</p>
         <form onSubmit={handleForm} className='flex flex-col items-center gap-3 p-3 [&>label>input]:rounded-sm [&>label>input]:outline-none [&>label>input]:p-1 text-sm [&>label>input]:flex [&>label]:flex-col [&>label>input]:w-full [&>label>input]:bg-[#212224] [&>label]:w-full'>
             <label>Stock<span aria-hidden="true" className="ml-1 text-xs">*</span>
-                <input type="text" name='stock' required onChange={(evt)=>setInput({...input, name:evt.target.value})} value={input.name}/>
+                <input id="add-stock" ref={nameInputRef} type="text" name='stock' required className="scroll-mt-24 focus:ring-2 focus:ring-yellow-400" onChange={(evt)=>setInput({...input, name:evt.target.value})} value={input.name}/>
             </label>
             <label>Ticker<span aria-hidden="true" className="ml-1 text-xs">*</span>
                 <input type="text" name='ticker' required placeholder="NVDA or CPH:JYSK" onChange={(evt)=>setInput({...input, ticker:evt.target.value})} value={input.ticker}/>

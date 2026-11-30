@@ -21,7 +21,7 @@ export async function postStockPortfolio(payload:string){
 
 export async function getStockPortfolio(){
     try {
-        const response = await fetch(`/api/watchlists`);
+        const response = await fetch("/api/watchlists", { cache: "no-store" });
         const data = await response.json();
         console.log(data);
         return data;

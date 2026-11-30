@@ -1,12 +1,17 @@
 "use client"
 
-import React, { useState, Dispatch, SetStateAction } from 'react';
+import React, { useState, Dispatch, Ref, SetStateAction } from 'react';
 import { postStockPortfolio } from '@/services/dashboard';
 import { StockData } from '@/types/types';
 import { getAllPortfolios, switchWatchList } from '@/services/dashboard';
 import toast, {Toaster} from "react-hot-toast";
 
-export default function AddWatchList({portfolioNames, setPortfolioNames,  setStockData}:{portfolioNames:StockData[], setPortfolioNames:Dispatch<SetStateAction<StockData[]>>, setStockData:Dispatch<SetStateAction<StockData>>}) {
+export default function AddWatchList({ portfolioNames, setPortfolioNames, setStockData, nameInputRef }: {
+    portfolioNames: StockData[];
+    setPortfolioNames: Dispatch<SetStateAction<StockData[]>>;
+    setStockData: Dispatch<SetStateAction<StockData>>;
+    nameInputRef: Ref<HTMLInputElement>;
+}) {
     const [input, setInput] = useState("");
 
     const notify = () => toast.success("Added a new watchlist!");
@@ -66,7 +71,7 @@ export default function AddWatchList({portfolioNames, setPortfolioNames,  setSto
         </div>
         <div className='flex flex-col items-center'>
             <label className='flex flex-col text-sm'>New Watchlist
-                <input onChange={(evt)=>setInput(evt.target.value)} value={input} type="text" className='rounded-sm p-1 mt-2 bg-[#212224] text-white outline-none text-center' />
+                <input id="new-watchlist" ref={nameInputRef} onChange={(evt)=>setInput(evt.target.value)} value={input} type="text" className='scroll-mt-24 rounded-sm p-1 mt-2 bg-[#212224] text-white outline-none text-center focus:ring-2 focus:ring-yellow-400' />
             </label>
             <button onClick={handleCreate} className='bg-yellow-400 py-1 px-4 mt-3 rounded-sm text-main-dark font-bold text-sm hover:bg-white'>Create</button>
         </div>
