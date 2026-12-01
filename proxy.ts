@@ -9,13 +9,14 @@ export async function proxy(request: NextRequest) {
     secret: process.env.NEXTAUTH_SECRET 
   });
 
-  const isAuthPage = request.nextUrl.pathname.startsWith("/auth");
-  const isApiRoute = request.nextUrl.pathname.startsWith("/api");
-  const isRootPage = request.nextUrl.pathname === "/";
-  const isPublicRoute = isRootPage || isAuthPage || isApiRoute;
+  const { pathname } = request.nextUrl;
+  const isAuthPage = pathname.startsWith("/auth");
+  const isApiRoute = pathname.startsWith("/api");
+  const isPublicPage = ["/", "/legal-notice", "/impressum", "/privacy"].includes(pathname);
+  const isPublicRoute = isPublicPage || isAuthPage || isApiRoute;
 
   console.log("Proxy:", {
-    path: request.nextUrl.pathname,
+    path: pathname,
     hasToken: !!token,
     isPublicRoute
   });

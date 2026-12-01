@@ -67,14 +67,14 @@ export default function LoginForm() {
    // Show loading only while checking initial session
    if (status === "loading") {
       return (
-         <div className="min-h-screen bg-[#161616] flex items-center justify-center">
+         <div className="flex flex-1 items-center justify-center">
             <div className="w-8 h-8 border-2 border-[#facc15] border-t-transparent rounded-full animate-spin" />
          </div>
       );
    }
 
    return (
-      <div className="min-h-screen bg-[#161616] text-white">
+      <div className="flex flex-1 flex-col">
          <nav className="bg-[#33313c] border-b border-[#212224]">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                <div className="flex justify-between items-center h-16">
@@ -95,7 +95,7 @@ export default function LoginForm() {
             </div>
          </nav>
 
-         <div className="flex items-center justify-center px-4 sm:px-6 lg:px-8 py-12 min-h-[calc(100vh-4rem)]">
+         <div className="flex flex-1 items-center justify-center px-4 sm:px-6 lg:px-8 py-12">
             <div className="w-full max-w-md">
                <div className="text-center mb-8">
                   <h1 className="text-4xl font-bold mb-2">Welcome Back</h1>

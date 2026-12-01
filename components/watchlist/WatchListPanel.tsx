@@ -200,7 +200,13 @@ export default function WatchListPanel({ watchList, stockData, setStockData }: {
                               <div className="sm:col-span-6 lg:col-span-1 items-center flex flex-col lg:items-start">
                                  <div className="flex items-center gap-2">
                                     <p className="font-bold text-center lg:text-left cursor-pointer">
-                                       <Link href={`/details/${encodeURIComponent(obj.ticker)}?${new URLSearchParams({ name: obj.name })}`}>{obj.ticker}</Link>
+                                       <Link
+                                          href={`/details/${encodeURIComponent(obj.ticker)}?${new URLSearchParams({ name: obj.name })}`}
+                                          title="Open technical analysis"
+                                          aria-label={`${obj.ticker} technical analysis`}
+                                       >
+                                          {obj.ticker}
+                                       </Link>
                                     </p>
                                     <button
                                        type="button"

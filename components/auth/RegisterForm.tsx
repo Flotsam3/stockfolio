@@ -70,7 +70,7 @@ export default function RegisterPage() {
    // And update the buttons to call these functions
 
    return (
-      <div className="min-h-screen bg-[#161616] text-white">
+      <div className="flex-1">
          {/* Navigation */}
          <nav className="bg-[#33313c] border-b border-[#212224]">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
