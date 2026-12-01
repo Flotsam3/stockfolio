@@ -36,7 +36,10 @@ async function readHtml(url: string | URL, label: string, listing?: Listing, hea
       if (response.redirected) {
          const expected = new URL(url);
          const actual = new URL(response.url);
-         if (actual.origin !== expected.origin || actual.pathname.toLowerCase() !== expected.pathname.toLowerCase()) {
+         const expectedPeriod = expected.origin === origin ? expected.searchParams.get("p") : null;
+         if (actual.origin !== expected.origin ||
+             actual.pathname.toLowerCase() !== expected.pathname.toLowerCase() ||
+             (expectedPeriod !== null && actual.searchParams.get("p") !== expectedPeriod)) {
             throw new StockAnalysisError("PARSE_ERROR", `The ${label} request returned a different page.`, 502);
          }
       }
@@ -117,8 +120,13 @@ export async function fetchStockAnalysis(ticker: string): Promise<StockAnalysisD
    }
 
    async function readEps() {
-      const eps = await optional(() => readStockPage(stock, "financials/income-statement/", "the income statement", parseDilutedEps), null);
-      if (eps || !overview.links.has("Financials")) return eps;
+      const statement = "financials/income-statement/";
+      const annualEps = await optional(() => readStockPage(stock, statement, "the income statement", parseDilutedEps), null);
+      if (annualEps || !overview.links.has("Financials")) return annualEps;
+
+      const trailingEps = await optional(() => readStockPage(stock, statement + "?p=trailing", "trailing twelve-month income statement",
+         main => parseDilutedEps(main, "trailing")), null);
+      if (trailingEps) return trailingEps;
       return optional(() => readStockPage(stock, "financials/", "the financial overview", parseDilutedEps), null);
    }
 
@@ -158,7 +166,7 @@ export async function fetchStockAnalysis(ticker: string): Promise<StockAnalysisD
       issues.push({ code: "FX_UNAVAILABLE", message: `USD conversion unavailable for ${unconverted.join(", ")}.` });
    }
    if (peRatios.length < 5) issues.push({ code: "MISSING_DATA", message: "Fewer than five annual P/E ratios are available." });
-   if (eps === null) issues.push({ code: "MISSING_DATA", message: "Stock Analysis did not provide diluted EPS (TTM)." });
+   if (eps === null) issues.push({ code: "MISSING_DATA", message: "Stockfolio could not read diluted EPS (TTM) from Stock Analysis." });
    if (growthForecast === null) issues.push({ code: "MISSING_DATA", message: "A five-year EPS growth forecast is unavailable from the data sources." });
 
    return {

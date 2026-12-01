@@ -106,16 +106,20 @@ export function parsePeRatios(main: HTMLElement) {
    });
 }
 
-export function parseDilutedEps(main: HTMLElement): SourceAmount | null {
+export function parseDilutedEps(main: HTMLElement, view: "annual" | "trailing" = "annual"): SourceAmount | null {
    const row = findRow(main, ["EPS (Diluted)", "Earnings Per Share (Diluted)", "Diluted EPS"]);
    const table = row?.closest("table");
    const headings = table?.tHead?.rows[0]?.cells;
-   const index = headings ? Array.from(headings).findIndex(cell => cell.textContent?.trim() === "TTM") : -1;
-   if (!row || index < 1) return null;
+   if (!row || !headings) return null;
 
-   const declaration = main.textContent?.match(/\bFinancials in\s+(?:(?:thousands|millions|billions|trillions)\s+)?([A-Z]{3})\b/);
+   let index = Array.from(headings).findIndex(cell => cell.textContent?.trim() === "TTM");
+   // The TTM view lists trailing periods newest first, labelled by their ending fiscal quarter.
+   if (index < 1 && view === "trailing" && headings[0]?.textContent?.trim() === "Fiscal Quarter") index = 1;
+   if (index < 1) return null;
+
+   const declaration = main.textContent?.match(/Financials in\s+(?:(?:thousands|millions|billions|trillions)\s+)?([A-Z]{3})\b/);
    const period = table?.tHead?.rows[1]?.cells[index];
-   const date = parseDay(headings?.[index]?.getAttribute("title")) ?? parseDay(period?.id) ?? parseDay(period?.textContent);
+   const date = parseDay(headings[index]?.getAttribute("title")) ?? parseDay(period?.id) ?? parseDay(period?.textContent);
    return readAmount(row.cells[index]?.textContent?.trim(), currencyCode(declaration?.[1]), date);
 }
 

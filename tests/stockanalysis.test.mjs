@@ -197,6 +197,7 @@ for (const listing of listings) {
         assert.equal(stock.eps.currency, listing.report);
         assert.equal(stock.eps.asOf, "2026-09-30");
         closeTo(stock.eps.usd, listing.epsUsd);
+        assert.deepEqual(f.calls.filter(({ url }) => url.pathname.endsWith("/income-statement/")).map(({ url }) => url.search), [""]);
         assert.deepEqual(stock.peRatios, [9.9, 6.2, 5.4, 8, 7.6]);
         assert.equal(f.calls.filter(({ url }) => url.hostname === "finviz.com").length, listing.base.startsWith("/stocks/") ? 1 : 0);
         assert.equal(f.calls.filter(({ url }) => url.hostname === "www.ecb.europa.eu").length, listing.ticker === "NVDA" ? 0 : 1);
@@ -230,6 +231,66 @@ for (const listing of listings) {
         }
     });
 }
+
+function incomeStatement(ticker, periodLabel, periods, date, values) {
+    return new Response(marketPage(ticker, `<h1>Income Statement</h1><p>Financials in millions USD.</p>
+        <table><thead>
+            <tr><th>${periodLabel}</th>${periods.map(period => `<th>${period}</th>`).join("")}</tr>
+            <tr><th>Period Ending</th><th id="${date}">2026</th><th>Earlier period</th></tr>
+        </thead><tbody>
+            <tr><td>EPS (Diluted)</td>${values.map(value => `<td>${value}</td>`).join("")}</tr>
+        </tbody></table>`));
+}
+
+test("refresh uses the TTM view when the latest fiscal year has no separate TTM column", async () => {
+    for (const [ticker, date, eps, priorYearEps, priorTtmEps] of [
+        ["AAPL", "2026-09-26", 8.98, 7.46, 8.72],
+        ["AMAT", "2026-10-25", 12.62, 8.66, 11.59],
+    ]) {
+        const listing = { ...listings[0], ticker, base: `/stocks/${ticker.toLowerCase()}/` };
+        const statementPath = listing.base + "financials/income-statement/";
+        const provider = stockProvider(listing, url => {
+            if (url.pathname !== statementPath) return;
+            if (url.searchParams.get("p") === "trailing") {
+                return incomeStatement(ticker, "Fiscal Quarter", ["Q4 2026", "Q3 2026"], date, [eps, priorTtmEps]);
+            }
+            return incomeStatement(ticker, "Fiscal Year", ["FY 2026", "FY 2025"], date, [eps, priorYearEps]);
+        });
+        const f = fixture({ provider, savedStock: { _id: stockId, ticker } });
+        const response = await f.post();
+        assert.equal(response.status, 200);
+        const { stock } = await response.json();
+        assert.equal(stock.dilutedEps, eps, ticker);
+        assert.equal(stock.epsOriginal.currency, "USD");
+        assert.equal(stock.epsOriginal.asOf, date);
+        assert.deepEqual(stock.refreshIssues, []);
+        assert.deepEqual(f.calls.filter(({ url }) => url.pathname === statementPath).map(({ url }) => url.search), ["", "?p=trailing"]);
+    }
+});
+
+test("refresh preserves stored EPS if the TTM view redirects to quarterly results", async () => {
+    const listing = listings[0];
+    const provider = stockProvider(listing, url => {
+        if (url.pathname.endsWith("/financials/")) return new Response(marketPage(listing.ticker, "<h1>Financials</h1>"));
+        if (!url.pathname.endsWith("/income-statement/")) return;
+        if (!url.search) {
+            return incomeStatement(listing.ticker, "Fiscal Year", ["FY 2026", "FY 2025"], "2026-09-30", [8.98, 7.46]);
+        }
+        const quarterly = incomeStatement(listing.ticker, "Fiscal Quarter", ["Q4 2026", "Q3 2026"], "2026-09-30", [2.10, 2.02]);
+        Object.defineProperties(quarterly, {
+            redirected: { value: true },
+            url: { value: new URL("?p=quarterly", url).href },
+        });
+        return quarterly;
+    });
+    const f = fixture({ provider, savedStock: { _id: stockId, ticker: listing.ticker, dilutedEps: 8.72 } });
+    const response = await f.post();
+    assert.equal(response.status, 200);
+    const { stock } = await response.json();
+    assert.equal(stock.dilutedEps, 8.72);
+    assert.ok(stock.refreshIssues.some(issue => issue.code === "PARSE_ERROR" && /trailing/.test(issue.message)));
+    assert.ok(stock.refreshIssues.some(issue => issue.code === "MISSING_DATA" && /diluted EPS/.test(issue.message)));
+});
 
 test("authentication and malformed ticker checks precede provider calls", async () => {
     const unauthenticated = fixture({ session: null });
