@@ -84,6 +84,27 @@ export default function HelpPage() {
                   Available market data appears in the watchlist. The checklist shows a green check after the first successful refresh.
                </li>
             </ol>
+
+            <div className="mt-5 border-t border-slate-200 pt-4 text-sm leading-relaxed">
+               <h3 className="font-semibold">Set your target annual return</h3>
+               <p className="mt-2">
+                  The target annual return is the percentage return you aim for each year. On the dashboard, enter your target under <strong>Annual Target Return</strong> and select <strong>Change</strong> to save it for the active watchlist. Enter <code>8</code> for 8%.
+               </p>
+               <p className="mt-2">
+                  Stockfolio uses your target to convert the projected share value in five years into today&apos;s <strong>Fv</strong>. With the same price and earnings assumptions, a higher target lowers Fv and leaves a smaller margin of safety.
+               </p>
+               <p className="mt-2">
+                  For a historical comparison, the MSCI World Index had an annualized net return of 7.4% in USD from December 29, 2000 to October 30, 2026. Returns for an ETF tracking the index vary with fund costs, currency and period.{" "}
+                  <a
+                     className="font-medium underline"
+                     href="https://www.msci.com/documents/10199/4db922ce-68d2-446d-2f9e-4ed408a9db29#page=1"
+                     target="_blank"
+                     rel="noopener noreferrer"
+                  >
+                     MSCI factsheet (PDF)
+                  </a>
+               </p>
+            </div>
          </section>
 
          <section className="mt-6 rounded-xl border border-slate-200 bg-white p-6 sm:p-8">
