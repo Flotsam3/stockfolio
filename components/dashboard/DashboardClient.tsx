@@ -73,6 +73,7 @@ export default function DashboardClient() {
    }, [loadingWatchlist, setShowAddWatchlist]);
 
    const showSafetyOverview = (stockData?.watchList?.length ?? 0) > 3;
+   const showSafetyPanel = loadingWatchlist || showSafetyOverview;
 
    return (
       <>
@@ -91,8 +92,18 @@ export default function DashboardClient() {
                   />
                </div>
 
-               <div className={`flex w-full flex-col items-center gap-3 md:min-w-0 md:flex-1 ${showSafetyOverview ? "" : "order-first md:order-none"}`}>
-                  {showSafetyOverview && <SafetyOverview stockData={stockData} />}
+               <div className={`flex w-full flex-col items-center gap-3 md:min-w-0 md:flex-1 ${showSafetyPanel ? "" : "order-first md:order-none"}`}>
+                  {loadingWatchlist ? (
+                     <div className="w-full max-w-sm rounded-xl bg-white p-5 text-gray-800 shadow-md">
+                        <h3 className="mb-4 text-center text-lg font-bold">Safety Overview</h3>
+                        <div role="status" className="flex min-h-24 items-center justify-center">
+                           <span aria-hidden="true" className="h-8 w-8 rounded-full border-2 border-yellow-400 border-t-transparent motion-safe:animate-spin" />
+                           <span className="sr-only">Loading safety overview</span>
+                        </div>
+                     </div>
+                  ) : showSafetyOverview && (
+                     <SafetyOverview stockData={stockData} />
+                  )}
                   <p className="w-full max-w-sm rounded-lg bg-[#161616] px-4 py-3 text-center text-sm text-gray-200">
                      Need help getting started?{" "}
                      <Link href="/help" className="rounded-sm font-medium text-yellow-300 underline underline-offset-4 hover:text-yellow-100 focus-visible:outline focus-visible:outline-offset-4">
