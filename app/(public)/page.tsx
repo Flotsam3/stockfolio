@@ -3,6 +3,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import SiteFooter from '@/components/navigation/SiteFooter';
 import { 
   TrendingUp, 
   BarChart3, 
@@ -55,10 +56,6 @@ export default function LandingPage() {
     { symbol: 'GOOGL', change: '+1.87' },
     { symbol: 'MSFT', change: '+3.12' }
   ];
-
-  function getYear(){
-    return new Date().getFullYear();
-  }
 
   return (
     <div className="min-h-screen bg-[#161616] text-white">
@@ -252,31 +249,10 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="bg-[#212224] border-t border-[#33313c] py-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row justify-between items-center gap-4">
-            <div className="flex items-center gap-2">
-              <TrendingUp className="w-6 h-6 text-[#facc15]" />
-              <span className="text-xl font-bold">Stockfolio</span>
-            </div>
-            <p className="text-gray-500 text-sm">
-              © {getYear()} Stockfolio. All rights reserved.
-            </p>
-            <div className="flex gap-6 text-sm text-gray-400">
-              <Link href="/privacy" className="hover:text-[#facc15] transition-colors">
-                Privacy
-              </Link>
-              <Link href="/terms" className="hover:text-[#facc15] transition-colors">
-                Terms
-              </Link>
-              <Link href="/contact" className="hover:text-[#facc15] transition-colors">
-                Contact
-              </Link>
-            </div>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter>
+        <Link href="/terms">Terms</Link>
+        <Link href="/contact">Contact</Link>
+      </SiteFooter>
     </div>
   );
 }

@@ -1,0 +1,51 @@
+.document {
+  color: #d1d5db;
+  font-size: 1rem;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.document > header {
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid #494652;
+}
+
+.document > section {
+  padding-block: 1.5rem;
+}
+
+.document > section + section {
+  border-top: 1px solid #33313c;
+}
+
+.document h1,
+.document h2 {
+  color: #fff;
+  font-weight: 700;
+}
+
+.document h1 {
+  margin: 0 0 0.75rem;
+  font-size: clamp(2rem, 4vw + 1rem, 3rem);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+
+.document h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.25rem;
+  line-height: 1.35;
+}
+
+.document p {
+  margin: 0;
+}
+
+.document p + p {
+  margin-top: 1rem;
+}
+
+.document strong {
+  color: #f3f4f6;
+  font-weight: 600;
+}
