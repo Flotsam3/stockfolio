@@ -136,7 +136,7 @@ export default function Economics({
          </div>
          <div className="flex flex-col items-center w-52 bg-[#161616] text-white mt-8 p-5">
             <label className="flex flex-col text-sm">
-               Anual Target Return
+               Annual Target Return
                <input
                   onChange={(evt) => setInput(+evt.target.value)}
                   value={input}
