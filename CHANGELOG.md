@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.4.0](https://github.com/Flotsam3/stockfolio/compare/v1.3.0...v1.4.0) (2026-12-01)
+
+### Features
+
+* **help:** expand the Stockfolio guide ([3d60827](https://github.com/Flotsam3/stockfolio/commit/3d608278b42f5de89e0d527cf75b200631cfbf91))
+
+### Bug Fixes
+
+* **dashboard:** show a spinner while loading safety overview ([273f651](https://github.com/Flotsam3/stockfolio/commit/273f6512d76f5325dfa67686dffd89a6c57a5523))
+
 ## [1.3.0](https://github.com/Flotsam3/stockfolio/compare/v1.2.2...v1.3.0) (2026-11-30)
 
 ### Features
