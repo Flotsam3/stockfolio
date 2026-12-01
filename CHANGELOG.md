@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.5.0](https://github.com/Flotsam3/stockfolio/compare/v1.4.0...v1.5.0) (2026-12-01)
+
+### Features
+
+* **legal:** add English legal notice and privacy policy with shared footer links ([4642c90](https://github.com/Flotsam3/stockfolio/commit/4642c90e78bceeec0351e884208991ed50699984))
+
 ## [1.4.0](https://github.com/Flotsam3/stockfolio/compare/v1.3.0...v1.4.0) (2026-12-01)
 
 ### Features
