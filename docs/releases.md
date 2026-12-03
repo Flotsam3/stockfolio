@@ -37,10 +37,10 @@ Nur `main`, Tagformat `v${version}`, Preset `conventionalcommits`. Reihenfolge:
 
 1. Commit-Analyzer bestimmt den Sprung; Release-Notes-Generator erzeugt Notizen.
 2. `@semantic-release/changelog` ergänzt das Root-`CHANGELOG.md`.
-3. `@semantic-release/npm` mit **`npmPublish: false`** aktualisiert mittels
-   `npm version --no-git-tag-version` die Version in Paket und Lockfile inklusive
-   `packages[""].version`. Keine npm-Veröffentlichung, kein npm-Token nötig;
-   `private: true` bleibt zusätzlich erhalten.
+3. Das lokale Versions-Plugin aktualisiert mit `npm version --no-git-tag-version`
+   die Version in Paket und Lockfile einschließlich `packages[""].version`.
+   Der Override bindet das lokale Paket unter `@semantic-release/npm` ein und
+   entfernt damit die gebündelte npm-Kopie aus dem Projektbaum.
 4. `@semantic-release/git` committet ausschließlich `CHANGELOG.md`, `package.json`
    und `package-lock.json` als `chore(release): ${nextRelease.version} [skip ci]`
    und pusht nach `main`.
@@ -50,6 +50,11 @@ Nur `main`, Tagformat `v${version}`, Preset `conventionalcommits`. Reihenfolge:
 Das Changelog liegt damit im markierten Repository-Stand; der bisherige gesonderte
 Anhang entfällt. Es gibt keine `preversion`-/`version`-/`postversion`-Skripte,
 die Anwendungscode ändern. Bei späterer Einführung solcher Hooks neu bewerten.
+
+Der Quellcode des Versions-Plugins liegt in `scripts/semantic-release-version`.
+Bei einer Änderung die lokale Paketversion erhöhen, das Archiv mit
+`npm pack ./scripts/semantic-release-version --pack-destination ./scripts`
+erzeugen und den Dateiverweis in `package.json` samt Lockfile aktualisieren.
 
 ## Entwicklung und Workflow
 
