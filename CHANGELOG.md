@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.5.2](https://github.com/Flotsam3/stockfolio/compare/v1.5.1...v1.5.2) (2026-12-03)
+
+### Bug Fixes
+
+* resolve vulnerabilities ([cc3d3cb](https://github.com/Flotsam3/stockfolio/commit/cc3d3cbcc89041345551f81f8626a0e80fb63a54))
+
 ## [1.5.1](https://github.com/Flotsam3/stockfolio/compare/v1.5.0...v1.5.1) (2026-12-01)
 
 ### Bug Fixes
