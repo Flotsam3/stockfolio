@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.5.1](https://github.com/Flotsam3/stockfolio/compare/v1.5.0...v1.5.1) (2026-12-01)
+
+### Bug Fixes
+
+* **stockanalysis:** fall back to the TTM view for diluted EPS ([#14](https://github.com/Flotsam3/stockfolio/issues/14)) ([ca42a00](https://github.com/Flotsam3/stockfolio/commit/ca42a00416b095c85404aa18c52abf0a432ceb31))
+
 ## [1.5.0](https://github.com/Flotsam3/stockfolio/compare/v1.4.0...v1.5.0) (2026-12-01)
 
 ### Features
