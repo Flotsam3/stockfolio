@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.6.0](https://github.com/Flotsam3/stockfolio/compare/v1.5.2...v1.6.0) (2026-12-16)
+
+### Features
+
+* add consent-gated stockfolio analytics ([#18](https://github.com/Flotsam3/stockfolio/issues/18)) ([75e9da8](https://github.com/Flotsam3/stockfolio/commit/75e9da83add22bf631bbdd16f1fd974b43bf1425))
+
+### Bug Fixes
+
+* minimize sensitive server logging ([#16](https://github.com/Flotsam3/stockfolio/issues/16)) ([1ed6578](https://github.com/Flotsam3/stockfolio/commit/1ed65789e9d236b55998a4dc642ce4d9f0dd1a73))
+
 ## [1.5.2](https://github.com/Flotsam3/stockfolio/compare/v1.5.1...v1.5.2) (2026-12-03)
 
 ### Bug Fixes
