@@ -20,8 +20,16 @@ Analytics ist für Stockfolio deaktiviert. Für die spätere Anbindung gelten di
 | Netlify, Inc. | Tracker und Empfänger der Analyseanfragen, Functions in Ohio, USA (`cmh`). Archiviert sind der Self-Service-Vertrag vom 04.11.2026 mit Verweis auf den AVV in Abschnitt 6.5, der AVV vom 04.12.2026 und der DPF-Registerauszug für Netlify, Inc. |
 | Neon / Databricks | PostgreSQL für Analysedaten in Frankfurt am Main. Archiviert sind das Databricks MCSA vom 20.02.2026, die Neon-Produktbedingungen vom 14.10.2026, der Databricks-AVV (Version 3 vom 21.07.2023) und der DPF-Registerauszug für Databricks, Inc. einschließlich Neon, LLC. |
 
+## Löschung der Stockfolio-Statistiken
+
+Sobald die Erfassung beginnt, hält der Betreiber für die eigene Stockfolio-Website-ID den ältesten Erfassungstag und den ersten Resettermin nach 23 Kalendermonaten fest. Er löscht die gesamte Statistik dieser Website über **Reset Website** in Umami, prüft das Ergebnis und berechnet den nächsten Termin ab dem bestätigten Reset. Für Erfassung, Reset und Prüfung gibt es erst nach einer Freigabe konkrete Termine. Die Höchstfrist von 24 Monaten schließt Neons dokumentiertes Wiederherstellungsfenster von bis zu sechs Stunden ein. Nach einem Restore prüft der Betreiber den ältesten verbleibenden Datenstand und holt bereits ausgeführte Löschungen vor der Wiederanbindung nach. [Exlinguas Löschablauf und Wiederherstellung](https://github.com/vps-stack/exlingua-v4/blob/49f62b9917847cb5756f0f9b985daab86cbd5493/docs/operations/umami-operations.md#neon-backups-und-wiederherstellungen)
+
 ## Serverprotokolle
 
 Die App protokolliert unerwartete Serverfehler mit einer festen Vorgangsbezeichnung sowie freigegebenen Fehlerklassen und -codes. NextAuth protokolliert seine serverseitigen Fehlercodes. Normale Zugriffe, Weiterleitungen, erwartete Validierungs- und Konfliktfälle sowie vom Browser weitergeleitete NextAuth-Logs erzeugen dabei keine App-Logzeilen. Portfolio- und Nutzerdaten, Anfragewerte, rohe Fehlermeldungen, Stacktraces und verschachtelte Fehlerobjekte werden aus diesen App-Logs herausgehalten. [Server-Fehlerlogger](../../libs/logServerError.ts) · [Auth-Route](../../app/api/auth/%5B...nextauth%5D/route.ts)
 
-Vercel erfasst eigene Anfragemetadaten, darunter den konkreten Request-Pfad, Status und Request-ID. Damit kann beispielsweise ein Ticker im Pfad `/details/<Ticker>` weiterhin in Plattformlogs erscheinen. Die Aufbewahrung für dieses Projekt ist offen. Die bestehende Datenschutzerklärung wird in der folgenden Arbeitsphase vervollständigt. [Vercel Runtime Logs](https://vercel.com/docs/logs/runtime)
+Vercel erfasst eigene Anfragemetadaten, darunter den konkreten Request-Pfad, Status und Request-ID. Damit kann beispielsweise ein Ticker im Pfad `/details/<Ticker>` weiterhin in Plattformlogs erscheinen. Die Aufbewahrung für dieses Projekt ist offen. [Vercel Runtime Logs](https://vercel.com/docs/logs/runtime)
+
+## Stand der Datenschutzerklärung
+
+Die englische Datenschutzerklärung nennt den vom Betreiber bestätigten [öffentlichen Datenschutzkontakt aus Exlingua](https://exlingua.ewg-online.de/en/privacy). Vollständiger Name und Postanschrift bleiben bis zur Bestätigung ausdrücklich offen. Weitere offene Angaben sind die Aufbewahrung der Vercel- und Netlify-Plattformlogs, die konkreten Übermittlungsgarantien und AVV-Geltung für Vercel Hobby sowie die gesonderte Zweckbestimmung und Rechtsgrundlage für das Behalten einer OAuth-Profilbild-URL. [Stockfolio-Datenschutzerklärung](../../app/(public)/(legal)/privacy/page.tsx)
