@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import { operatorDetails } from "../operatorDetails";
 
 export const metadata: Metadata = {
   title: "Privacy Policy | Stockfolio",
 };
+
+const privacyEmail = "privacy@exlingua.com";
 
 export default function PrivacyPage() {
   return (
@@ -16,95 +17,192 @@ export default function PrivacyPage() {
       <section>
         <h2>Who is responsible for your data</h2>
         <p>
-          The data controller is {operatorDetails.name}, {operatorDetails.street}, {operatorDetails.locality}, {operatorDetails.country}.
-          For privacy questions and requests, email {operatorDetails.email}.
+          The controller for Stockfolio is based in Germany. The full legal name and postal address are pending
+          confirmation. For privacy questions and requests, email{" "}
+          <a className="underline" href={`mailto:${privacyEmail}`}>{privacyEmail}</a>.
         </p>
       </section>
 
       <section>
-        <h2>Website visits and technical logs</h2>
+        <h2>Hosting and technical logs</h2>
         <p>
-          When you visit Stockfolio, our hosting service receives technical information such as your IP address,
-          the requested page, the time of the request and browser information.
+          Vercel hosts Stockfolio. Our Vercel Functions run in the Washington, D.C. region in the United States
+          (<code>iad1</code>). Vercel receives technical request data such as your IP address and browser headers.
+          Functions also process the account, watchlist or portfolio data needed to handle your request.
         </p>
         <p>
-          Request and error logs help us diagnose problems, keep the site available and prevent misuse. We rely
-          on these legitimate interests under Article 6(1)(f) of the General Data Protection Regulation (GDPR).
+          Stockfolio logs unexpected errors using a fixed operation name and selected error categories or codes.
+          Vercel keeps separate platform logs that can include the actual request path, time, response status and
+          request ID. A stock detail path can contain a ticker symbol. We use technical logs to diagnose problems,
+          maintain availability and prevent misuse. The legal basis is our legitimate interest under Article 6(1)(f)
+          of the General Data Protection Regulation (GDPR). The retention period for Vercel platform logs for this
+          project remains unconfirmed.
         </p>
       </section>
 
       <section>
         <h2>Accounts and sign-in</h2>
         <p>
-          If you register by email, we need your name, email address and a password to create your account.
-          We store a hash of the password along with your account details, an account identifier and account
-          timestamps. An account gives you access to your saved watchlists and other signed-in features.
+          If you register by email, we need your name, email address and password to create your account. We store
+          a password hash, your account details, an internal account identifier and account timestamps. A signed-in
+          account is required to save watchlists and use the portfolio features.
         </p>
         <p>
-          If you choose Google or GitHub to sign in, the selected provider sends us profile information
-          such as your name and email address. We use it to create or match your Stockfolio account and sign
-          you in. The provider handles authentication on its own site under its own privacy policy.
+          You can also sign in through Google or GitHub using OAuth. The provider authenticates you on its own
+          site and sends us identity data such as your provider account identifier, name and email address. We
+          use your name and email address to create or match your Stockfolio account and sign you in. The provider
+          handles your interaction with its sign-in service under its own privacy notice. See the{" "}
+          <a className="underline" href="https://policies.google.com/privacy?hl=en">Google Privacy Policy</a> and the{" "}
+          <a className="underline" href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">
+            GitHub Privacy Statement
+          </a>.
         </p>
         <p>
-          We process the data needed to provide your account and chosen sign-in method under Article 6(1)(b)
-          GDPR. If the provider supplies a profile picture URL, Stockfolio may also retain it in your account
-          and session. [Purpose and legal basis for retaining the optional profile picture URL.]
+          We process the data needed to provide your account and chosen sign-in method under Article 6(1)(b) GDPR.
+          When an OAuth provider sends a profile picture URL, Stockfolio includes it in your sign-in session and
+          stores it when creating a new OAuth account. The separate purpose and legal basis for retaining that URL
+          remain to be confirmed.
         </p>
       </section>
 
       <section>
         <h2>Watchlists and analysis</h2>
         <p>
-          We save the watchlists and settings you add to your account, including selected securities,
-          ownership flags, target prices, return targets and notes you enter. We use this information
-          to keep your lists available, refresh market data and show the calculations you request.
-          The legal basis is Article 6(1)(b) GDPR. You choose which entries and optional details to save.
+          We save the watchlists, portfolios and settings you add to your account, including selected securities,
+          ownership flags, target prices, return targets and notes. Stockfolio also stores market data and financial
+          figures associated with your saved securities. We use this data to keep your lists available, refresh market
+          data and show the calculations you request under Article 6(1)(b) GDPR. You choose which securities and
+          optional details to save.
         </p>
       </section>
 
       <section>
-        <h2>Cookies</h2>
+        <h2>Application database</h2>
         <p>
-          Stockfolio uses cookies to keep you signed in, remember where to return after sign-in and verify
-          authentication requests. The session cookie expires 30 days after it is issued or renewed.
-          The other sign-in cookies last for the browser session or expire after 15 minutes, depending on their purpose.
-        </p>
-        <p>
-          These cookies support the account functions you request under Section 25(2), no. 2 of Germany’s
-          Telecommunications and Digital Services Data Protection Act (TDDDG). The account data processed
-          through them follows the legal bases described above.
+          We store account, watchlist and portfolio data in MongoDB Atlas (M0 Free) on AWS in Frankfurt am Main,
+          Germany (<code>eu-central-1</code>). The Vercel Functions in the United States access that database to serve
+          your requests. Automatic Atlas backups are unconfigured.
         </p>
       </section>
 
       <section>
-        <h2>Service providers and external links</h2>
+        <h2>Market data, flag images and external links</h2>
         <p>
-          Vercel hosts Stockfolio. Account and watchlist records are stored in a MongoDB database hosted
-          by [Database hosting provider and region]. Our servers use market data services such as Alpha
-          Vantage, Stock Analysis, Finviz and the European Central Bank. Lookups use parameters such as
-          ticker symbols, exchange identifiers and currency codes.
+          Our servers use Alpha Vantage for company fundamentals and economic series, Stock Analysis for stock
+          quotes and related figures, Finviz for growth forecasts for supported US listings and the European Central
+          Bank for exchange rates. These providers receive server requests with lookup parameters such as ticker
+          symbols, exchange identifiers, data series or date ranges. We use the results to provide the watchlists
+          and analysis you request under Article 6(1)(b) GDPR.
         </p>
-        <p>When you follow a link to another website, that website handles your visit under its own privacy policy.</p>
+        <p>
+          Stockfolio&apos;s image optimizer fetches country flags from FlagCDN. FlagCDN receives the requested
+          country code and technical information about the server request. We use the flags to help you identify
+          market and listing information under our legitimate interest in a clear interface (Article 6(1)(f) GDPR).
+          When you follow an external link, the destination handles your visit under its own privacy policy.
+          For example, a Yahoo Finance chart link includes the selected ticker in its destination address.
+        </p>
+      </section>
+
+      <section>
+        <h2>Essential cookies and browser storage</h2>
+        <p>
+          NextAuth uses <code>__Secure-next-auth.session-token</code> to keep you signed in for up to 30 days after
+          issue or renewal. It holds an encrypted session token. <code>__Secure-next-auth.callback-url</code>
+          remembers where to return after sign-in, and <code>__Host-next-auth.csrf-token</code> protects authentication
+          requests. Both last for the browser session. For OAuth, <code>__Secure-next-auth.state</code> verifies the
+          sign-in flow, and Google sign-in also uses <code>__Secure-next-auth.pkce.code_verifier</code>. These
+          temporary cookies expire after 15 minutes at most. The prefixes shown apply on HTTPS.
+        </p>
+        <p>
+          NextAuth uses the <code>nextauth.message</code> entry in your browser&apos;s local storage to synchronize
+          session changes between tabs. It stores a session event, its trigger and a timestamp. Later messages
+          replace it, and clearing site data removes it.
+        </p>
+        <p>
+          After you choose your privacy settings, we store them on this site in the <code>stockfolio_consent</code>
+          cookie for up to 182 days. It stores the chosen categories, the consent revision, decision timestamps and
+          technical metadata such as language and expiry. Its <code>consentId</code> is the constant value{" "}
+          <code>consent</code> for everyone. The cookie lets us apply and document your choice.
+        </p>
+        <p>
+          We use essential browser storage to provide the sign-in and privacy settings you request under Section
+          25(2), no. 2 of Germany&apos;s Telecommunications and Digital Services Data Protection Act (TDDDG).
+          We process personal data for sign-in under Article 6(1)(b) GDPR. Where we need to demonstrate consent,
+          the basis is Article 6(1)(c) in conjunction with Article 7(1) GDPR.
+        </p>
+      </section>
+
+      <section>
+        <h2>Optional Umami web analytics</h2>
+        <p>
+          Analytics is currently disabled. If enabled on <strong>stockfolio.ewg-online.de</strong>, Stockfolio loads
+          Umami from <strong>umami.ewg-online.de</strong> only after you opt in. We use these page-view statistics to
+          understand how the site is used and improve it. Analytics is voluntary. The legal basis is your consent
+          under Article 6(1)(a) GDPR and, where we access information on your device or store information on it,
+          Section 25(1) TDDDG.
+        </p>
+        <p>
+          You can withdraw consent at any time using <strong>Privacy settings</strong> in the footer. This stops
+          future tracking, including in other open Stockfolio tabs. You can continue to use Stockfolio with
+          necessary settings only. Withdrawal leaves the lawfulness of processing before withdrawal unaffected.
+        </p>
+        <p>
+          For an approved page view, the analytics payload contains the Stockfolio website ID, hostname and a
+          general page path. Every stock detail page is recorded as <code>/details</code>. Stockfolio keeps ticker
+          symbols, portfolio names, account IDs, individual financial data, page titles, query strings, fragments
+          and referrers out of the analytics payload. Stockfolio directs the browser to omit referrer headers.
+          The integration measures page views without analytics cookies.
+        </p>
+        <p>
+          Requests for the script and page-view collection also convey your IP address and technical HTTP metadata,
+          such as the browser&apos;s user-agent header. From these, Umami can derive browser, operating system,
+          device type and approximate location, such as country, region or city where available. On the server it
+          records the time of the event and generates pseudonymous session and visit identifiers. The session
+          identifier is derived from the website ID, IP address and user-agent information using a daily rotating
+          salt. Later requests can include a temporary Umami cache token in a request header to group page views.
+          Raw IP addresses are used for processing requests and are kept out of the stored Umami statistics.
+        </p>
+        <p>
+          Netlify, Inc. hosts the Umami tracker and receives the analytics requests. The Netlify Functions that
+          process those requests run in Ohio, United States (<code>cmh</code>). Databricks, Inc. provides the Neon
+          database used to store the statistics in Frankfurt am Main, Germany. Providers and subprocessors may
+          process operational data in other locations, for example for content delivery, infrastructure monitoring
+          or support. Databricks lists Grafana Labs in the United States for Neon infrastructure monitoring.
+        </p>
+        <p>
+          If analytics is enabled, we will perform a full reset of Stockfolio&apos;s Umami statistics every 23 calendar
+          months, starting from the first collection and then from each completed reset. We will retain the statistics
+          for no more than 24 months, including recovery history. After a reset, erased data can remain recoverable
+          in Neon&apos;s database history for up to six hours. The retention of Netlify&apos;s separate platform logs
+          for this setup remains unconfirmed.
+        </p>
       </section>
 
       <section>
         <h2>International data transfers</h2>
         <p>
-          Our hosting, database and sign-in providers may process personal data outside the European Economic
-          Area. The relevant locations and transfer arrangements are [Destination countries and applicable
-          adequacy decisions or safeguards]. You can contact us for more information or a copy of the relevant
-          safeguards.
+          The Vercel Functions process Stockfolio requests in the United States. The safeguards and the
+          applicability of Vercel&apos;s data processing agreement to this Hobby deployment remain to be confirmed.
+          For MongoDB Atlas, the data processing agreement is part of the Cloud Terms of Service. MongoDB&apos;s
+          certification under the EU–U.S. Data Privacy Framework (DPF) covers eligible US transfers.
+        </p>
+        <p>
+          When optional analytics is used, transfers to Netlify in the United States rely on the European
+          Commission&apos;s DPF adequacy decision for covered data. Databricks, Inc. and Neon, LLC are also covered
+          by DPF certification for eligible US transfers. The providers&apos; data processing terms provide for
+          EU Standard Contractual Clauses where applicable to transfers outside DPF coverage. You can request
+          more information or a copy of relevant safeguards at{" "}
+          <a className="underline" href={`mailto:${privacyEmail}`}>{privacyEmail}</a>.
         </p>
       </section>
 
       <section>
         <h2>How long we keep your data</h2>
         <p>
-          We keep account details and saved watchlists while your account is active. To remove them from the live
-          database, select <strong>Delete Account</strong> in your account settings. Backup copies, where used,
-          are kept for [Backup retention period].
+          We keep account details, watchlists, portfolios and their linked company records while your account
+          is active. Select <strong>Delete Account</strong> in your account settings to remove those records from
+          the live database. The browser storage and analytics sections above explain their separate retention periods.
         </p>
-        <p>We keep technical logs for [Log retention period].</p>
         <p>
           If you email us, we use your contact details and message to handle your enquiry under Article 6(1)(b)
           GDPR for account-related requests or Article 6(1)(f) GDPR for our legitimate interest in responding
@@ -116,18 +214,19 @@ export default function PrivacyPage() {
       <section>
         <h2>Your privacy rights</h2>
         <p>
-          Under the GDPR, you can ask for access to your personal data and request that we correct, erase
-          or restrict its use. You can also ask to receive or transfer certain data in a portable format
-          where the legal conditions are met.
+          Under the GDPR, you can request access to your personal data, correction of inaccurate data, erasure
+          or restriction of processing. Where the legal conditions are met, you can receive certain data in a
+          portable format or ask for it to be transferred. You can withdraw consent at any time.
         </p>
         <p>
           <strong>Right to object.</strong> When we process your data based on legitimate interests, you
           can object on grounds relating to your particular situation under Article 21 GDPR.
         </p>
         <p>
-          To exercise these rights, email {operatorDetails.email}. You can also complain to a data protection
-          authority, including the authority where you normally live, where you work or where the alleged
-          infringement took place.
+          To exercise your rights, email <a className="underline" href={`mailto:${privacyEmail}`}>{privacyEmail}</a>.
+          You can lodge a complaint with a data protection authority, including the authority where you normally
+          live, where you work or where the alleged infringement took place. The European Data Protection Board
+          lists the <a className="underline" href="https://www.edpb.europa.eu/about-edpb/our-members_en">national authorities</a>.
         </p>
       </section>
     </>
