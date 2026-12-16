@@ -9,6 +9,8 @@
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "node --test tests/*.test.mjs",
+    "test:consent": "playwright test",
+    "postinstall": "node scripts/patch-cookieconsent.mjs",
     "prepare": "husky",
     "release": "semantic-release",
     "release:dry-run": "semantic-release --dry-run --no-ci"
@@ -28,7 +30,8 @@
     "react": "19.0.9",
     "react-dom": "19.0.9",
     "react-hot-toast": "^2.4.1",
-    "sharp": "0.35.5"
+    "sharp": "0.35.5",
+    "vanilla-cookieconsent": "3.3.1"
   },
   "overrides": {
     "@auth/core": {
@@ -50,6 +53,7 @@
   "devDependencies": {
     "@commitlint/cli": "^21.2.4",
     "@commitlint/config-conventional": "^21.2.4",
+    "@playwright/test": "1.66.0",
     "@semantic-release/changelog": "^6.0.3",
     "@semantic-release/commit-analyzer": "^13.0.1",
     "@semantic-release/git": "^10.0.1",

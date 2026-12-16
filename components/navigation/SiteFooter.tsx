@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { TrendingUp } from "lucide-react";
+import { PrivacySettingsButton } from "./PrivacySettings";
 
 export default function SiteFooter({ children }: { children?: ReactNode }) {
   return (
@@ -16,6 +17,7 @@ export default function SiteFooter({ children }: { children?: ReactNode }) {
         <nav aria-label="Footer" className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-gray-300 [&_a:hover]:text-[#facc15] [&_a]:transition-colors">
           <Link href="/legal-notice">Legal Notice</Link>
           <Link href="/privacy">Privacy Policy</Link>
+          <PrivacySettingsButton />
           {children}
         </nav>
       </div>
