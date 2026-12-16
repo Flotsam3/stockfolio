@@ -1,5 +1,6 @@
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { connectDB } from "@/libs/connectDB";
+import { logServerError } from "@/libs/logServerError";
 import User from "@/models/User";
 import bcrypt from "bcrypt";
 import { getServerSession } from "next-auth";
@@ -65,12 +66,11 @@ export async function PATCH(request: Request) {
 
       return Response.json({ message: "Email updated successfully", email: user.email }, { status: 200 });
    } catch (error: unknown) {
-      console.log(error);
-
       if ((error as MongoDuplicateError)?.code === 11000) {
          return Response.json({ error: "Email is already in use" }, { status: 409 });
       }
 
+      logServerError("Update account email failed", error);
       return Response.json({ msg: "Server error!" }, { status: 500 });
    }
 }

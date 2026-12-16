@@ -1,6 +1,7 @@
 // app/portfolios/route.ts
 import StockPortfolio from "@/models/StockPortfolio";
 import { connectDB } from "@/libs/connectDB";
+import { logServerError } from "@/libs/logServerError";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 
@@ -17,7 +18,7 @@ export async function GET() {
       const response = await StockPortfolio.find({ userId }).select('name active');
       return Response.json(response, { status: 200 });
    } catch (error) {
-      console.log(error);
+      logServerError("List portfolios failed", error);
       return Response.json({ msg: "Server error!" }, { status: 500 });
    }
 }
@@ -47,7 +48,7 @@ export async function PATCH(request: Request) {
 
       return Response.json(response, { status: 200 });
    } catch (error) {
-      console.log(error);
+      logServerError("Update portfolio target return failed", error);
       return Response.json({ msg: "Server error!" }, { status: 500 });
    }
 }

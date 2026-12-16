@@ -1,5 +1,6 @@
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { connectDB } from "@/libs/connectDB";
+import { logServerError } from "@/libs/logServerError";
 import CompanyModel from "@/models/Company";
 import StockPortfolio from "@/models/StockPortfolio";
 import { getServerSession } from "next-auth";
@@ -49,7 +50,7 @@ export async function GET(_request: Request, { params }: RouteContext){
 
         return Response.json({ company }, { status: 200 });
     } catch (error) {
-        console.log(error);
+        logServerError("Read company fundamentals failed", error);
         return Response.json({ msg: "Server error!" }, { status: 500 });
     }
 }
@@ -92,7 +93,7 @@ export async function PUT(request: Request, { params }: RouteContext){
 
       return Response.json({ updatedCompany }, { status: 200 });
     } catch (error) {
-      console.error("Error updating company:", error);
+      logServerError("Update company fundamentals failed", error);
       return Response.json({ error: "Internal Server Error" }, { status: 500 });
     }
 }

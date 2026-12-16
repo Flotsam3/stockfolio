@@ -1,0 +1,4 @@
+# Keep contract copies and account-specific evidence local.
+*
+!/.gitignore
+!/README.md

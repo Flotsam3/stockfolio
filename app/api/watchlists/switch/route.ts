@@ -1,5 +1,6 @@
 // app/watchlists/switch/route.ts
 import { connectDB } from "@/libs/connectDB";
+import { logServerError } from "@/libs/logServerError";
 import StockPortfolio from "@/models/StockPortfolio";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
@@ -37,7 +38,7 @@ export async function PATCH(request: Request) {
 
       return Response.json(response, { status: 200 });
    } catch (error) {
-      console.log(error);
+      logServerError("Switch watchlist failed", error);
       return Response.json({ msg: "Server error!" }, { status: 500 });
    }
 }

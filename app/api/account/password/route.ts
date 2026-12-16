@@ -1,6 +1,7 @@
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { getPasswordValidationError } from "@/libs/authValidation";
 import { connectDB } from "@/libs/connectDB";
+import { logServerError } from "@/libs/logServerError";
 import User from "@/models/User";
 import bcrypt from "bcrypt";
 import { getServerSession } from "next-auth";
@@ -54,7 +55,7 @@ export async function PATCH(request: Request) {
 
       return Response.json({ message: "Password updated successfully" }, { status: 200 });
    } catch (error) {
-      console.log(error);
+      logServerError("Update account password failed", error);
       return Response.json({ msg: "Server error!" }, { status: 500 });
    }
 }

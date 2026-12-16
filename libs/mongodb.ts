@@ -1,5 +1,6 @@
 // libs/mongodb.ts
 import { MongoClient } from "mongodb";
+import { logServerError } from "./logServerError";
 
 const options = {}; // Keep it empty, dbName is elsewhere specified
 
@@ -21,10 +22,8 @@ export default function getMongoClient(): Promise<MongoClient> {
       const client = new MongoClient(uri, options);
       globalWithMongo._mongoClientPromise = client.connect();
 
-      globalWithMongo._mongoClientPromise.then(() => {
-        console.log("✅ MongoDB client connected (NextAuth)");
-      }).catch((err) => {
-        console.error("❌ MongoDB connection failed:", err);
+      void globalWithMongo._mongoClientPromise.catch((error) => {
+        logServerError("Connect to MongoDB for NextAuth failed", error);
       });
     }
     return globalWithMongo._mongoClientPromise;

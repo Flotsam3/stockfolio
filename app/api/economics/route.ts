@@ -1,5 +1,6 @@
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { connectDB } from "@/libs/connectDB";
+import { logServerError } from "@/libs/logServerError";
 import { fetchLatestEconomics } from "@/libs/economicsRefresh";
 import EconomicsModel from "@/models/Economics";
 import { getServerSession } from "next-auth";
@@ -110,7 +111,7 @@ export async function GET(){
                         { new: true, runValidators: true }
                     );
                 } catch (refreshError) {
-                    console.error("Could not refresh economics data:", refreshError);
+                    logServerError("Refresh economics data failed", refreshError);
                     await EconomicsModel.updateOne(
                         { _id: economics._id, refreshStartedAt },
                         { $unset: { refreshStartedAt: "" } },
@@ -129,7 +130,7 @@ export async function GET(){
 
         return Response.json({ response: [economics] }, { status: 200 });
     } catch (error) {
-        console.log(error);
+        logServerError("Read economics data failed", error);
         return Response.json({ msg: "Server error!" }, { status: 500 });
     }
 }

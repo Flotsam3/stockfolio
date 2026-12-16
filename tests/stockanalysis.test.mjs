@@ -20,11 +20,19 @@ class TestDate extends Date {
     }
 }
 
-function fixture({ provider, session = { user: { id: "owner" } }, savedStock, changedDuringRefresh = false } = {}) {
+function fixture({ provider, session = { user: { id: "owner" } }, savedStock, changedDuringRefresh = false, writeError } = {}) {
     const calls = [];
     const writes = [];
+    const logs = [];
     const modules = new Map();
     const model = {
+        async updateMany() {
+            return { modifiedCount: 1 };
+        },
+        async create(portfolio) {
+            if (writeError) throw writeError;
+            return { ...portfolio, _id: portfolioId };
+        },
         findOne(filter, projection) {
             assert.equal(filter.userId, "owner");
             assert.deepEqual(JSON.parse(JSON.stringify(projection)), { "watchList.$": 1 });
@@ -32,6 +40,7 @@ function fixture({ provider, session = { user: { id: "owner" } }, savedStock, ch
         },
         findOneAndUpdate(filter, update, options) {
             assert.equal(filter.userId, "owner");
+            if (writeError) throw writeError;
             assert.equal(options.runValidators, true);
             writes.push({ filter, update });
             const stock = { ...savedStock };
@@ -44,7 +53,7 @@ function fixture({ provider, session = { user: { id: "owner" } }, savedStock, ch
     };
     const context = vm.createContext({
         URL, URLSearchParams, Response, AbortSignal, Date: TestDate,
-        console: { error: () => {} },
+        console: { log: (...args) => logs.push(args), error: (...args) => logs.push(args) },
         async fetch(input, options) {
             const url = new URL(input);
             calls.push({ url, options });
@@ -87,6 +96,7 @@ function fixture({ provider, session = { user: { id: "owner" } }, savedStock, ch
     return {
         calls,
         writes,
+        logs,
         load,
         get: (ticker) => route.GET(new Request("http://localhost/api/updateWatchlists?" + new URLSearchParams({ ticker }))),
         post: () => route.POST(request("updateWatchlists", "POST", { portfolioId, stockId })),
@@ -95,6 +105,50 @@ function fixture({ provider, session = { user: { id: "owner" } }, savedStock, ch
         })),
     };
 }
+
+test("portfolio creation keeps success and duplicate responses free of server log entries", async () => {
+    const name = "Private portfolio fixture";
+    const create = (f) => f.load("app/api/watchlists/route.ts").POST(new Request("http://localhost/api/watchlists", {
+        method: "POST",
+        body: JSON.stringify(name),
+    }));
+
+    const success = fixture();
+    const created = await create(success);
+    assert.equal(created.status, 201);
+    assert.deepEqual(await created.json(), { name, active: true, userId: "owner", _id: portfolioId });
+    assert.deepEqual(success.logs, []);
+
+    const duplicateError = Object.assign(new Error(`${name}, owner`), { name: "MongoServerError", code: 11000 });
+    const duplicate = fixture({ writeError: duplicateError });
+    assert.equal((await create(duplicate)).status, 409);
+    assert.deepEqual(duplicate.logs, []);
+
+    const connectionError = Object.assign(new Error(`${name}, owner`), { name: "MongoNetworkError", code: "ECONNRESET" });
+    const unavailable = fixture({ writeError: connectionError });
+    const failure = await create(unavailable);
+    assert.equal(failure.status, 500);
+    assert.deepEqual(await failure.json(), { msg: "Server error!" });
+    assert.equal(JSON.stringify(unavailable.logs), JSON.stringify([
+        ["Create portfolio failed", { errorType: "MongoNetworkError", code: "ECONNRESET" }],
+    ]));
+});
+
+test("watchlist removal logs a safe diagnosis when a database error contains request values", async () => {
+    const params = new URLSearchParams({ name: "Private portfolio fixture", stockId });
+    const url = new URL(`http://localhost/api/watchlists?${params}`);
+    const driverError = Object.assign(new Error(url.href, { cause: new Error("owner") }), {
+        name: "MongoServerError",
+        code: 112,
+        keyValue: { userId: "owner", name: params.get("name") },
+    });
+    const f = fixture({ writeError: driverError });
+    const response = await f.load("app/api/watchlists/route.ts").DELETE(new Request(url, { method: "DELETE" }));
+    assert.equal(response.status, 500);
+    assert.equal(JSON.stringify(f.logs), JSON.stringify([
+        ["Remove watchlist stock failed", { errorType: "MongoServerError", code: 112 }],
+    ]));
+});
 
 const listings = [
     { ticker: "NVDA", base: "/stocks/nvda/", header: "NASDAQ: NVDA · Real-Time Price · USD", price: "150.25", currency: "USD", report: "USD", usd: 150.25, epsUsd: 2 },
