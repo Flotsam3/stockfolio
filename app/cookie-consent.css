@@ -1,0 +1,32 @@
+#cc-main {
+   --cc-font-family: var(--font-geist-sans), Arial, sans-serif;
+   --cc-z-index: 1100;
+   --cc-modal-border-radius: 0.75rem;
+   --cc-btn-border-radius: 0.375rem;
+   --cc-bg: #212224;
+   --cc-primary-color: #fff;
+   --cc-secondary-color: #d1d5db;
+   --cc-separator-border-color: #48464f;
+   --cc-footer-bg: #19191c;
+   --cc-footer-border-color: var(--cc-separator-border-color);
+   --cc-link-color: #facc15;
+   --cc-btn-primary-bg: #facc15;
+   --cc-btn-primary-color: #1c1b22;
+   --cc-btn-primary-border-color: #facc15;
+   --cc-btn-primary-hover-bg: #fde047;
+   --cc-btn-primary-hover-color: #1c1b22;
+   --cc-btn-primary-hover-border-color: #fde047;
+   --cc-btn-secondary-bg: #33313c;
+   --cc-btn-secondary-color: #fff;
+   --cc-btn-secondary-border-color: #55535d;
+   --cc-btn-secondary-hover-bg: #48464f;
+   --cc-btn-secondary-hover-color: #fff;
+   --cc-btn-secondary-hover-border-color: #77747e;
+   --cc-toggle-on-bg: #facc15;
+   --cc-toggle-on-knob-bg: #212224;
+   --cc-toggle-off-bg: #77747e;
+   --cc-section-category-border: var(--cc-separator-border-color);
+   --cc-cookie-category-block-bg: #29282f;
+   --cc-cookie-category-block-hover-bg: #33313c;
+   --cc-cookie-category-expanded-block-bg: #29282f;
+}

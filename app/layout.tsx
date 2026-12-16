@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { connection } from "next/server";
 import "./globals.css";
+import "vanilla-cookieconsent/dist/cookieconsent.css";
+import "./cookie-consent.css";
+import { CookieConsent } from "@/components/navigation/PrivacySettings";
 import { Providers } from "./providers";
 
 const geistSans = localFont({
@@ -23,15 +27,19 @@ export const metadata: Metadata = {
    },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
    children,
 }: Readonly<{
    children: React.ReactNode;
 }>) {
+   // Next.js applies the Proxy-generated CSP nonce while rendering each request.
+   await connection();
+
    return (
       <html lang="en">
          <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
             <Providers>{children}</Providers>
+            <CookieConsent />
          </body>
       </html>
    );
