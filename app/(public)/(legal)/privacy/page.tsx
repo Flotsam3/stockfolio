@@ -64,7 +64,7 @@ export default function PrivacyPage() {
           We process the data needed to provide your account and chosen sign-in method under Article 6(1)(b) GDPR.
           If an OAuth provider supplies a profile picture URL, Stockfolio discards it when creating new accounts
           and issuing or renewing sessions. Previously issued tokens can contain the URL until renewal or expiry.
-          Older account records may still contain previously stored URLs pending cleanup.
+          We removed previously stored profile picture URLs from the live account database on 16 December 2026.
         </p>
       </section>
 

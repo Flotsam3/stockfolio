@@ -92,11 +92,11 @@ Open [http://localhost:3000](http://localhost:3000) in your browser to view the 
 
 ## Cookie consent and analytics
 
-Privacy settings are available in the footer. The analytics build flag defaults to `false`. A future analytics release requires `NEXT_PUBLIC_UMAMI_ENABLED=true`, a dedicated `NEXT_PUBLIC_UMAMI_WEBSITE_ID`, a production build on `https://stockfolio.ewg-online.de`, and a visitor opt-in. The tracker sends approved page paths only. For example, a stock detail visit is recorded as `/details`.
+Privacy settings are available in the footer. Optional analytics is enabled on `https://stockfolio.ewg-online.de` and runs only after a visitor opts in. Vercel sets `NEXT_PUBLIC_UMAMI_ENABLED=true` and the dedicated `NEXT_PUBLIC_UMAMI_WEBSITE_ID` for Production only. The build flag defaults to `false`. The tracker sends approved page paths only. For example, a stock detail visit is recorded as `/details`. [Production and retention record](docs/compliance/README.md#produktiver-betrieb-und-tests)
 
 Stockfolio uses an enforcing Content Security Policy with a fresh script nonce per HTML request. The App Router renders these documents dynamically so Next.js can apply that nonce to its hydration scripts.
 
-Run `npx playwright install chromium` and `npm run test:consent` to test consent and the Content Security Policy. The suite builds a local app with synthetic configuration and intercepts all Umami traffic. The install step applies Exlingua's version-checked patch to Vanilla CookieConsent 3.3.1.
+Run `npx playwright install chromium` and `npm run test:consent` to test consent and the Content Security Policy. The automated suite builds a local app with synthetic configuration and intercepts all Umami traffic. The production record separately lists the operator's checks on the live site. The install step applies Exlingua's version-checked patch to Vanilla CookieConsent 3.3.1.
 
 ---
 
