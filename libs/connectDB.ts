@@ -1,20 +1,20 @@
 import mongoose from "mongoose";
+import { logServerError } from "./logServerError";
 
 let isConnected = false;
+
+mongoose.connection.on("error", (error) => {
+    logServerError("Mongoose connection error", error);
+});
 
 export const connectDB = async () => {
     if (isConnected) return ("Already connected to the db!")
     try {
-        mongoose.connection.on('error', (error) => {
-            console.log('DB Fehler nach initialer Verbindung:', error);
-        });
-
         await mongoose.connect(process.env.MONGO_URL || "", {
             dbName: process.env.DATABASE
         });
-        console.log('Connected to MongoDB!');
         isConnected = true;
     } catch (error) {
-        console.error('Connection error:', error);
+        logServerError("Connect to MongoDB failed", error);
     }
 };

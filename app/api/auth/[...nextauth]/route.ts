@@ -5,9 +5,9 @@ import GitHubProvider from "next-auth/providers/github";
 import CredentialsProvider from "next-auth/providers/credentials";
 import { isValidEmail, normalizeEmail } from "@/libs/authValidation";
 import getMongoClient from "@/libs/mongodb";
+import { logServerError } from "@/libs/logServerError";
 import bcrypt from "bcrypt";
-
-const isDevelopment = process.env.NODE_ENV === "development";
+import type { NextRequest } from "next/server";
 
 declare module "next-auth" {
   interface Session {
@@ -25,7 +25,13 @@ declare module "next-auth" {
 }
 
 export const authOptions: NextAuthOptions = {
-  debug: isDevelopment,
+  debug: false,
+  logger: {
+    // NextAuth's default error logger includes provider metadata and error details.
+    error(code) {
+      console.error("NextAuth error", code);
+    },
+  },
 
   providers: [
     GoogleProvider({
@@ -54,29 +60,24 @@ export const authOptions: NextAuthOptions = {
           throw new Error("Invalid credentials");
         }
 
-        const client = await getMongoClient();
-        const db = client.db(process.env.DATABASE);
+        try {
+          const client = await getMongoClient();
+          const db = client.db(process.env.DATABASE);
+          const user = await db.collection("users").findOne(
+            { email },
+            { collation: { locale: "en", strength: 2 } }
+          );
 
-        const user = await db.collection("users").findOne(
-          { email },
-          { collation: { locale: "en", strength: 2 } }
-        );
-
-        if (!user || !user.password) {
-          throw new Error("Invalid credentials");
+          if (user?.password && await bcrypt.compare(credentials.password, user.password)) {
+            return { id: user._id.toString(), email: user.email!, name: user.name! };
+          }
+        } catch (error) {
+          logServerError("Verify sign-in credentials failed", error);
+          // NextAuth can place errors from authorize() in its error URL.
+          throw new Error("Unable to sign in");
         }
 
-        const isValid = await bcrypt.compare(credentials.password, user.password);
-
-        if (!isValid) {
-          throw new Error("Invalid credentials");
-        }
-
-        return {
-          id: user._id.toString(),
-          email: user.email!,
-          name: user.name!,
-        };
+        throw new Error("Invalid credentials");
       },
     }),
   ],
@@ -138,10 +139,7 @@ export const authOptions: NextAuthOptions = {
 
           user.email = email;
         } catch (error) {
-          console.error(
-            "OAuth sign-in callback failed:",
-            isDevelopment && error instanceof Error ? error.message : "Internal error"
-          );
+          logServerError("Complete OAuth sign-in failed", error);
           return false;
         }
       }
@@ -188,5 +186,20 @@ export const authOptions: NextAuthOptions = {
 
 };
 
-const handler = NextAuth(authOptions);
+const nextAuthHandler = NextAuth(authOptions);
+
+async function handler(request: NextRequest, context: { params: Promise<{ nextauth: string[] }> }) {
+  // A custom NextAuth logger also enables its client log forwarding endpoint.
+  if (request.method === "POST" && (await context.params).nextauth[0] === "_log") {
+    return new Response(null, { status: 200 });
+  }
+
+  try {
+    return await nextAuthHandler(request, context);
+  } catch (error) {
+    logServerError("Handle NextAuth request failed", error);
+    return Response.json({ error: "Internal server error" }, { status: 500 });
+  }
+}
+
 export { handler as GET, handler as POST };

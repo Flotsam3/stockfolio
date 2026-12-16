@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { hash } from 'bcrypt';
 import { validateRegistrationInput } from '@/libs/authValidation';
 import { connectDB } from '@/libs/connectDB';
+import { logServerError } from '@/libs/logServerError';
 import User from '@/models/User';
 
 type MongoDuplicateError = {
@@ -65,7 +66,7 @@ export async function POST(request: Request) {
       );
     }
 
-    console.error('Registration failed:', error instanceof Error ? error.message : 'Unknown error');
+    logServerError('Register account failed', error);
     return NextResponse.json(
       { error: 'Internal server error' },
       { status: 500 }

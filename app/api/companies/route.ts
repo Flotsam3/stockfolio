@@ -1,5 +1,6 @@
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { connectDB } from "@/libs/connectDB";
+import { logServerError } from "@/libs/logServerError";
 import CompanyModel from "@/models/Company";
 import StockPortfolio from "@/models/StockPortfolio";
 import { getServerSession } from "next-auth";
@@ -44,7 +45,7 @@ export async function POST(request:Request){
 
         return Response.json({ response }, { status: 201 });
     } catch (error) {
-        console.log(error);
+        logServerError("Create company fundamentals failed", error);
         return Response.json({ msg: "Server error!" }, { status: 500 });
     }
 }

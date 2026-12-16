@@ -1,6 +1,7 @@
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { connectDB } from "@/libs/connectDB";
+import { logServerError } from "@/libs/logServerError";
 import { fetchStockAnalysis, StockAnalysisError } from "@/libs/stockAnalysis/fetchStockAnalysis";
 import StockPortfolio from "@/models/StockPortfolio";
 import type { AddStockType } from "@/types/types";
@@ -12,7 +13,7 @@ function failure(error: unknown) {
    if (error instanceof StockAnalysisError) {
       return Response.json({ code: error.code, error: error.message }, { status: error.status });
    }
-   console.error("Stock Analysis refresh failed.");
+   logServerError("Stock Analysis refresh failed", error);
    return Response.json({ code: "REFRESH_ERROR", error: "Could not complete the stock refresh." }, { status: 500 });
 }
 

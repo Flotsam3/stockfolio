@@ -1,6 +1,7 @@
 // app/watchlists/route.ts
 import StockPortfolio from "@/models/StockPortfolio";
 import { connectDB } from "@/libs/connectDB";
+import { logServerError } from "@/libs/logServerError";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import type { AddStockType } from "@/types/types";
@@ -75,18 +76,14 @@ export async function POST(request: Request) {
       }
 
       // Deactivate all portfolios for this user
-      const response1 = await StockPortfolio.updateMany(
+      await StockPortfolio.updateMany(
          { userId, active: true },
          { $set: { active: false } }
       );
-      console.log({ response1 });
-
       // Create new portfolio and set it active
-      console.log('Creating portfolio', { name: body, userId });
       const response2 = await StockPortfolio.create({ name: body, active: true, userId });
       return Response.json(response2, { status: 201 });
    } catch (error: unknown) {
-      console.log(error);
       const mongoError = error as MongoWriteError;
       // Mongoose duplicate key
       if (mongoError?.code === 11000) {
@@ -96,7 +93,8 @@ export async function POST(request: Request) {
       if (mongoError?.name === 'ValidationError') {
          return Response.json({ error: mongoError.message }, { status: 400 });
       }
-      return Response.json({ msg: "Server error!", error: String(error) }, { status: 500 });
+      logServerError("Create portfolio failed", error);
+      return Response.json({ msg: "Server error!" }, { status: 500 });
    }
 }
 
@@ -112,7 +110,7 @@ export async function GET() {
       const response = await StockPortfolio.findOne({ userId, active: true });
       return Response.json(response, { status: 200 });
    } catch (error) {
-      console.log(error);
+      logServerError("Read active watchlist failed", error);
       return Response.json({ msg: "Server error!" }, { status: 500 });
    }
 }
@@ -139,7 +137,7 @@ export async function PUT(request: Request) {
       if (!response) return Response.json({ error: "Watchlist not found." }, { status: 404 });
       return Response.json(response, { status: 200 });
    } catch (error) {
-      console.log(error);
+      logServerError("Add watchlist stock failed", error);
       return Response.json({ msg: "Server error!" }, { status: 500 });
    }
 }
@@ -199,7 +197,7 @@ export async function PATCH(request: Request) {
       if (!response) return Response.json({ error: "The watchlist stock could not be updated." }, { status: 409 });
       return Response.json(response, { status: 200 });
    } catch (error) {
-      console.log(error);
+      logServerError("Update watchlist stock failed", error);
       return Response.json({ msg: "Server error!" }, { status: 500 });
    }
 }
@@ -207,8 +205,6 @@ export async function PATCH(request: Request) {
 export async function DELETE(request: Request) {
    try {
       await connectDB();
-      console.log("delete start");
-
       const userId = await getAuthenticatedUserId();
       if (!userId) {
          return Response.json({ error: "Not authenticated" }, { status: 401 });
@@ -234,7 +230,7 @@ export async function DELETE(request: Request) {
 
       return Response.json(response, { status: 200 });
    } catch (error) {
-      console.log(error);
+      logServerError("Remove watchlist stock failed", error);
       return Response.json({ msg: "Server error!" }, { status: 500 });
    }
 }

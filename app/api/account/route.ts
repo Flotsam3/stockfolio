@@ -1,5 +1,6 @@
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { connectDB } from "@/libs/connectDB";
+import { logServerError } from "@/libs/logServerError";
 import CompanyModel from "@/models/Company";
 import StockPortfolio from "@/models/StockPortfolio";
 import User from "@/models/User";
@@ -41,7 +42,7 @@ export async function GET() {
          { status: 200 }
       );
    } catch (error) {
-      console.log(error);
+      logServerError("Read account failed", error);
       return Response.json({ msg: "Server error!" }, { status: 500 });
    }
 }
@@ -84,7 +85,7 @@ export async function DELETE(request: Request) {
 
       return Response.json({ message: "Account deleted successfully" }, { status: 200 });
    } catch (error) {
-      console.log(error);
+      logServerError("Delete account failed", error);
       return Response.json({ msg: "Server error!" }, { status: 500 });
    }
 }

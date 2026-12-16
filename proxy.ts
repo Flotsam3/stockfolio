@@ -15,21 +15,13 @@ export async function proxy(request: NextRequest) {
   const isPublicPage = ["/", "/legal-notice", "/impressum", "/privacy"].includes(pathname);
   const isPublicRoute = isPublicPage || isAuthPage || isApiRoute;
 
-  console.log("Proxy:", {
-    path: pathname,
-    hasToken: !!token,
-    isPublicRoute
-  });
-
   // If trying to access an auth page while logged in, redirect to dashboard
   if (isAuthPage && token) {
-    console.log("Has token, redirecting to dashboard");
     return NextResponse.redirect(new URL("/dashboard", request.url));
   }
 
   // If trying to access a protected route without being logged in
   if (!isPublicRoute && !token) {
-    console.log("No token, redirecting to login");
     return NextResponse.redirect(new URL("/auth/login", request.url));
   }
 
