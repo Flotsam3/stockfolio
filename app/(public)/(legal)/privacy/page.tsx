@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
+import { operatorDetails } from "../operatorDetails";
 
 export const metadata: Metadata = {
   title: "Privacy Policy | Stockfolio",
 };
 
-const privacyEmail = "privacy@exlingua.com";
-
 export default function PrivacyPage() {
+  const { name, street, locality, country, email } = operatorDetails;
+  const contactEmail = email.startsWith("[")
+    ? email
+    : <a className="underline" href={`mailto:${email}`}>{email}</a>;
+
   return (
     <>
       <header>
@@ -17,9 +21,8 @@ export default function PrivacyPage() {
       <section>
         <h2>Who is responsible for your data</h2>
         <p>
-          The controller for Stockfolio is based in Germany. The full legal name and postal address are pending
-          confirmation. For privacy questions and requests, email{" "}
-          <a className="underline" href={`mailto:${privacyEmail}`}>{privacyEmail}</a>.
+          The controller for Stockfolio is {name}, {street}, {locality}, {country}.
+          For privacy questions and requests, email {contactEmail}.
         </p>
       </section>
 
@@ -35,8 +38,8 @@ export default function PrivacyPage() {
           Vercel keeps separate platform logs that can include the actual request path, time, response status and
           request ID. A stock detail path can contain a ticker symbol. We use technical logs to diagnose problems,
           maintain availability and prevent misuse. The legal basis is our legitimate interest under Article 6(1)(f)
-          of the General Data Protection Regulation (GDPR). The retention period for Vercel platform logs for this
-          project remains unconfirmed.
+          of the General Data Protection Regulation (GDPR). On our Hobby plan, Vercel documents a one-hour
+          retention period for <a className="underline" href="https://vercel.com/docs/logs/runtime">Runtime Logs</a>.
         </p>
       </section>
 
@@ -59,9 +62,9 @@ export default function PrivacyPage() {
         </p>
         <p>
           We process the data needed to provide your account and chosen sign-in method under Article 6(1)(b) GDPR.
-          When an OAuth provider sends a profile picture URL, Stockfolio includes it in your sign-in session and
-          stores it when creating a new OAuth account. The separate purpose and legal basis for retaining that URL
-          remain to be confirmed.
+          If an OAuth provider supplies a profile picture URL, Stockfolio discards it when creating new accounts
+          and issuing or renewing sessions. Previously issued tokens can contain the URL until renewal or expiry.
+          Older account records may still contain previously stored URLs pending cleanup.
         </p>
       </section>
 
@@ -135,7 +138,7 @@ export default function PrivacyPage() {
       <section>
         <h2>Optional Umami web analytics</h2>
         <p>
-          Analytics is currently disabled. If enabled on <strong>stockfolio.ewg-online.de</strong>, Stockfolio loads
+          When optional analytics is available on <strong>stockfolio.ewg-online.de</strong>, Stockfolio loads
           Umami from <strong>umami.ewg-online.de</strong> only after you opt in. We use these page-view statistics to
           understand how the site is used and improve it. Analytics is voluntary. The legal basis is your consent
           under Article 6(1)(a) GDPR and, where we access information on your device or store information on it,
@@ -173,8 +176,9 @@ export default function PrivacyPage() {
           If analytics is enabled, we will perform a full reset of Stockfolio&apos;s Umami statistics every 23 calendar
           months, starting from the first collection and then from each completed reset. We will retain the statistics
           for no more than 24 months, including recovery history. After a reset, erased data can remain recoverable
-          in Neon&apos;s database history for up to six hours. The retention of Netlify&apos;s separate platform logs
-          for this setup remains unconfirmed.
+          in Neon&apos;s database history for up to six hours. Netlify documents at least 24 hours of retention for its
+          separate <a className="underline" href="https://docs.netlify.com/build/functions/logs/">Function Logs</a>.
+          Retention can be longer depending on the plan.
         </p>
       </section>
 
@@ -191,8 +195,7 @@ export default function PrivacyPage() {
           Commission&apos;s DPF adequacy decision for covered data. Databricks, Inc. and Neon, LLC are also covered
           by DPF certification for eligible US transfers. The providers&apos; data processing terms provide for
           EU Standard Contractual Clauses where applicable to transfers outside DPF coverage. You can request
-          more information or a copy of relevant safeguards at{" "}
-          <a className="underline" href={`mailto:${privacyEmail}`}>{privacyEmail}</a>.
+          more information or a copy of relevant safeguards at {contactEmail}.
         </p>
       </section>
 
@@ -223,7 +226,7 @@ export default function PrivacyPage() {
           can object on grounds relating to your particular situation under Article 21 GDPR.
         </p>
         <p>
-          To exercise your rights, email <a className="underline" href={`mailto:${privacyEmail}`}>{privacyEmail}</a>.
+          To exercise your rights, email {contactEmail}.
           You can lodge a complaint with a data protection authority, including the authority where you normally
           live, where you work or where the alleged infringement took place. The European Data Protection Board
           lists the <a className="underline" href="https://www.edpb.europa.eu/about-edpb/our-members_en">national authorities</a>.
