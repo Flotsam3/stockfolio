@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { expect, test as base } from "@playwright/test";
-import { encode } from "next-auth/jwt";
+import { decode, encode } from "next-auth/jwt";
 import { authSecret, preview, production, server, umami, websiteId } from "./settings.mjs";
 import { umamiFixture } from "./umamiFixture.mjs";
 
@@ -11,9 +11,10 @@ const cors = {
    "access-control-allow-methods": "POST, OPTIONS",
    "access-control-allow-headers": "content-type, x-umami-website-id, x-umami-hostname, x-umami-cache",
 };
+const fixtureAccount = { id: "fixture-account-id", name: "Fixture Account", email: "fixture@example.test" };
 const sessionToken = await encode({
    secret: authSecret,
-   token: { id: "fixture-account-id", name: "Fixture Account", email: "fixture@example.test" },
+   token: fixtureAccount,
 });
 
 const test = base.extend({
@@ -114,8 +115,8 @@ async function saveConsent(context, choice) {
    }]);
 }
 
-async function signInFixture(context) {
-   await context.addCookies([{ name: sessionCookie, value: sessionToken, url: production, secure: true, httpOnly: true }]);
+async function signInFixture(context, token = sessionToken) {
+   await context.addCookies([{ name: sessionCookie, value: token, url: production, secure: true, httpOnly: true }]);
 }
 
 test("first visit provides equal choices within a mobile viewport and stores nothing before a choice", async ({ page, context, site }) => {
@@ -131,6 +132,27 @@ test("first visit provides equal choices within a mobile viewport and stores not
    expect(site.hits).toEqual([]);
    expect(response.headers()["referrer-policy"]).toBe("no-referrer");
    expect(site.violations).toEqual([]);
+});
+
+test("the privacy policy and legal notice show the same operator contact details", async ({ page, site }) => {
+   await page.goto(`${production}/legal-notice`);
+   const address = (await page.locator("main address").innerText()).split("\n").map((line) => line.trim()).filter(Boolean);
+   const emailLabel = page.locator("main dt").filter({ hasText: /^Email$/ });
+   const email = await emailLabel.locator("xpath=following-sibling::dd[1]").innerText();
+   expect(address).toHaveLength(4);
+   expect(email).toBeTruthy();
+
+   await page.goto(`${production}/privacy`);
+   const controller = page.locator("main section").filter({ has: page.getByRole("heading", { name: "Who is responsible for your data" }) });
+   for (const value of [...address, email]) {
+      await expect(controller).toContainText(value);
+   }
+   if (email.startsWith("[")) {
+      await expect(controller.getByRole("link", { name: email })).toHaveCount(0);
+   } else {
+      await expect(controller.getByRole("link", { name: email })).toHaveAttribute("href", `mailto:${email}`);
+   }
+   expect(site.hits).toHaveLength(0);
 });
 
 test("individual settings, saved refusal and later opt-in persist across document loads", async ({ page, context, site }) => {
@@ -215,6 +237,24 @@ test("revocation reloads the document, blocks other tabs and preserves the login
    expect(revoked).toMatchObject({ consentId: "consent", revision: 1, categories: ["necessary"], consentTimestamp: accepted.consentTimestamp });
    expect(Date.parse(revoked.lastConsentTimestamp)).toBeGreaterThan(Date.parse(accepted.lastConsentTimestamp));
    expect((await context.cookies(production)).find(({ name }) => name === sessionCookie)).toMatchObject({ httpOnly: true, secure: true });
+});
+
+test("refreshing a legacy session drops the image URL from both the response and renewed JWT", async ({ page, context, site }) => {
+   const legacyToken = await encode({
+      secret: authSecret,
+      token: { ...fixtureAccount, picture: "https://example.test/avatar" },
+   });
+   await signInFixture(context, legacyToken);
+
+   const response = await page.goto(`${production}/api/auth/session`);
+   expect(response.status()).toBe(200);
+   expect((await response.json()).user).toEqual(fixtureAccount);
+   const renewed = (await context.cookies(production)).find(({ name }) => name === sessionCookie);
+   expect(renewed.value).not.toBe(legacyToken);
+   const token = await decode({ secret: authSecret, token: renewed.value });
+   expect(token).toMatchObject(fixtureAccount);
+   expect(token).not.toHaveProperty("picture");
+   expect(site.hits).toHaveLength(0);
 });
 
 test("only clean pageviews are sent on detail views and Next.js client navigation", async ({ page, context, site }) => {

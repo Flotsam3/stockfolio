@@ -14,7 +14,6 @@ declare module "next-auth" {
     user: {
       name?: string | null;
       email?: string | null;
-      image?: string | null;
       id: string;
     };
   }
@@ -112,7 +111,7 @@ export const authOptions: NextAuthOptions = {
 
           const existingUser = await db.collection("users").findOne(
             { email },
-            { collation: { locale: "en", strength: 2 } }
+            { collation: { locale: "en", strength: 2 }, projection: { _id: 1, email: 1 } }
           );
 
           if (!existingUser) {
@@ -120,7 +119,6 @@ export const authOptions: NextAuthOptions = {
             const result = await db.collection("users").insertOne({
               name: user.name,
               email,
-              image: user.image,
               emailVerified: null,
               createdAt: new Date(),
               updatedAt: new Date(),
@@ -148,21 +146,23 @@ export const authOptions: NextAuthOptions = {
     },
 
     async jwt({ token, user }) {
+      // NextAuth seeds picture at sign-in. Older sessions can also carry it until renewal.
+      delete token.picture;
       if (user) {
         token.id = user.id;
         token.email = user.email;
         token.name = user.name;
-        token.picture = user.image;
       }
       return token;
     },
 
     async session({ session, token }) {
       if (session.user) {
-        session.user.id = token.id as string;
-        session.user.email = token.email as string;
-        session.user.name = token.name as string;
-        session.user.image = token.picture as string;
+        session.user = {
+          id: token.id as string,
+          email: token.email,
+          name: token.name,
+        };
       }
       return session;
     },
