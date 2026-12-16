@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.6.1](https://github.com/Flotsam3/stockfolio/compare/v1.6.0...v1.6.1) (2026-12-16)
+
+### Bug Fixes
+
+* remove unused OAuth profile image data ([#21](https://github.com/Flotsam3/stockfolio/issues/21)) ([4922212](https://github.com/Flotsam3/stockfolio/commit/492221212963a29b15c38596c6b1e08fadd00479))
+
 ## [1.6.0](https://github.com/Flotsam3/stockfolio/compare/v1.5.2...v1.6.0) (2026-12-16)
 
 ### Features
