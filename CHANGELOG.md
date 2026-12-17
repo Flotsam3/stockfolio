@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.6.2](https://github.com/Flotsam3/stockfolio/compare/v1.6.1...v1.6.2) (2026-12-17)
+
+### Bug Fixes
+
+* use the Stockfolio logo as favicon ([#24](https://github.com/Flotsam3/stockfolio/issues/24)) ([4356e10](https://github.com/Flotsam3/stockfolio/commit/4356e10cf551a42339ddf14082cc6d052efd8cfe))
+
 ## [1.6.1](https://github.com/Flotsam3/stockfolio/compare/v1.6.0...v1.6.1) (2026-12-16)
 
 ### Bug Fixes
